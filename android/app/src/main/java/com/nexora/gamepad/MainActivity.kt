@@ -91,6 +91,13 @@ class MainActivity : Activity() {
         stickSensitivity = preferences.getFloat("profile_${activeProfile}_sensitivity", profileDefaults.first).coerceIn(0.5f, 1.5f)
         stickDeadzone = preferences.getFloat("profile_${activeProfile}_deadzone", profileDefaults.second).coerceIn(0.0f, 0.25f)
         buildInterface()
+        // En la primera apertura, mostrar directamente la configuración para que el usuario
+        // no tenga que buscar el botón de conexión en la pantalla del mando.
+        val setupPrefs = getSharedPreferences("nexora_settings", MODE_PRIVATE)
+        if (!setupPrefs.getBoolean("connection_setup_seen", false)) {
+            setupPrefs.edit().putBoolean("connection_setup_seen", true).apply()
+            window.decorView.post { if (!isFinishing) showConnectionDialog() }
+        }
     }
 
     private fun buildInterface() {
