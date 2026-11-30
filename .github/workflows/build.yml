@@ -2,6 +2,15 @@ name: Build Nexora Gamepad
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "windows/**"
+      - "protocol/**"
+      - "README.md"
+      - "TESTING.md"
+      - ".github/workflows/build.yml"
   push:
     branches: [main]
     paths:
