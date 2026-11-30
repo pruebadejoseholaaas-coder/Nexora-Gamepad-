@@ -217,6 +217,7 @@ class MainActivity : Activity() {
             text = "TIPO DE CONEXIÓN"
             textSize = 12f; setTextColor(Color.DKGRAY)
         })
+        transportButtons.clear()
         val transportRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         val transportOptions = listOf("WIFI" to "WI-FI", "USB" to "USB", "BLUETOOTH" to "BLUETOOTH")
         transportOptions.forEach { (key, label) ->
@@ -639,7 +640,7 @@ class MainActivity : Activity() {
     private fun disconnect(message: String?) {
         running=false; connected=false; rejectedByServer=false; stopRumble(); sender?.shutdownNow(); sender=null; socket?.close(); socket=null
         synchronized(lock) { pressed.clear(); axes.keys.forEach { axes[it]=0.0 } }
-        if (message!=null && ::status.isInitialized) { status.text="● "+message; status.setTextColor(Color.rgb(255,190,90)); connectButton.text="CONECTAR" }
+        if (message!=null && ::status.isInitialized) { status.text="● "+message; status.setTextColor(Color.rgb(255,190,90)); if (::connectButton.isInitialized) connectButton.text="CONECTAR" }
     }
     @Suppress("DEPRECATION")
     private fun vibrateRumble(durationMs: Long, strength: Double) {
