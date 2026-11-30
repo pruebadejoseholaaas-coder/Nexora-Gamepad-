@@ -20,7 +20,7 @@ def extract_pairing_code(line):
     """Return a six-digit pairing code from a receiver log line, if present."""
     if "emparejamiento" not in line.lower() or "código" not in line.lower():
         return None
-    match = re.search(r"(?:^|\\D)(\\d{6})\\s*$", line)
+    match = re.search(r"(?:^|\D)(\d{6})\s*$", line)
     return match.group(1) if match else None
 
 
