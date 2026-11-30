@@ -14,8 +14,8 @@ Esta guía sirve para realizar una primera prueba controlada. Que GitHub Actions
 ## 2. Preparar Windows
 
 1. Ejecuta `NexoraGamepad.exe`.
-2. Para la primera prueba con PPSSPP, selecciona **Teclado (ideal para PPSSPP)**.
-3. Pulsa **Iniciar receptor**.
+2. Para la primera prueba con PPSSPP, selecciona **Teclado (recomendado para PPSSPP)**.
+3. Pulsa **Iniciar conexión**.
 4. Si Windows Firewall pregunta, permite la conexión solo en una red privada y de confianza.
 5. Espera a que aparezcan el código de seis dígitos y las direcciones IPv4.
 6. Conserva abierta la ventana de Nexora.
@@ -31,9 +31,9 @@ El modo Teclado no instala controladores y envía teclas a la ventana que esté 
 5. Selecciona **WI-FI** e introduce la IPv4 de Windows y el código que aparece en la PC.
 6. Pulsa **Conectar** y espera el estado **CONECTADO**.
 
-**Importante:** el código no se genera en Android. Lo genera el receptor de Windows al iniciarlo. Android solo introduce ese código para emparejarse.
-6. Abre PPSSPP en Windows y déjalo en primer plano.
-7. Configura las teclas de PPSSPP según la tabla de [windows/PPSSPP.md](windows/PPSSPP.md).
+**Importante:** el código no se genera en Android. Lo genera Windows al iniciar la conexión. Android solo introduce ese código para emparejarse.
+7. Abre PPSSPP en Windows y déjalo en primer plano.
+8. Configura las teclas de PPSSPP según la tabla de [windows/PPSSPP.md](windows/PPSSPP.md).
 
 Prueba primero A/B/X/Y, cruceta, L1/R1, Start/Select y después los sticks y gatillos. Mantén PPSSPP en primer plano durante el modo Teclado.
 
