@@ -25,10 +25,13 @@ El modo Teclado no instala controladores y envía teclas a la ventana que esté 
 ## 3. Primera conexión por Wi-Fi
 
 1. Conecta el teléfono y la PC a la misma red Wi-Fi.
-2. Instala y abre el APK en Android.
-3. En Nexora Android, selecciona **WI-FI**.
-4. Escribe la IPv4 de Windows que corresponde a esa red Wi-Fi y el código de seis dígitos que aparece en la ventana de Windows.
-5. Pulsa **CONECTAR** y espera el estado **CONECTADO**.
+2. En Windows, pulsa **Iniciar conexión**. El código de seis dígitos se genera y aparece en la ventana de Windows; también se muestra la dirección IPv4.
+3. Instala y abre el APK en Android. La aplicación se abre en horizontal.
+4. Pulsa **CONECTAR CON LA PC • CONFIGURAR**.
+5. Selecciona **WI-FI** e introduce la IPv4 de Windows y el código que aparece en la PC.
+6. Pulsa **Conectar** y espera el estado **CONECTADO**.
+
+**Importante:** el código no se genera en Android. Lo genera el receptor de Windows al iniciarlo. Android solo introduce ese código para emparejarse.
 6. Abre PPSSPP en Windows y déjalo en primer plano.
 7. Configura las teclas de PPSSPP según la tabla de [windows/PPSSPP.md](windows/PPSSPP.md).
 
