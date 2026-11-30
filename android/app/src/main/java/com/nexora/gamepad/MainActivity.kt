@@ -699,7 +699,7 @@ class MainActivity : Activity() {
                     runOnUiThread { stopRumble(); status.text = "● PC SIN RESPUESTA"; status.setTextColor(Color.rgb(255,190,90)); connectButton.text = "REINTENTANDO..." }
                 }
                 if (connected) {
-                    sendState()
+                    sendState(activeSocket)
                 } else if (!rejectedByServer) {
                     val now = System.currentTimeMillis()
                     if (!connectionWarningShown && pairingStartedAt > 0L && now - pairingStartedAt >= 15_000L) {
@@ -715,26 +715,26 @@ class MainActivity : Activity() {
                             }
                         }
                     }
-                    if (now - lastHelloAt >= 700) { lastHelloAt = now; sendHello() }
+                    if (now - lastHelloAt >= 700) { lastHelloAt = now; sendHello(activeSocket) }
                 }
             }
         },0,33,TimeUnit.MILLISECONDS)
         return true
     }
 
-    private fun sendHello() = sendJson(JSONObject().put("type","hello").put("version",1).put("code",pairingCode))
-    private fun sendState() {
+    private fun sendHello(targetSocket: DatagramSocket? = socket) = sendJson(JSONObject().put("type","hello").put("version",1).put("code",pairingCode), targetSocket)
+    private fun sendState(targetSocket: DatagramSocket? = socket) {
         val b: List<String>; val a: Map<String,Double>
         synchronized(lock) {
             b = pressed.map { physical -> buttonMapping[physical] ?: physical }.distinct()
             a = axes.toMap()
         }
         val aj=JSONObject(); a.forEach { (k,v)->aj.put(k,v) }
-        sendJson(JSONObject().put("type","input").put("version",1).put("buttons",JSONArray(b)).put("axes",aj).put("code",pairingCode))
+        sendJson(JSONObject().put("type","input").put("version",1).put("buttons",JSONArray(b)).put("axes",aj).put("code",pairingCode), targetSocket)
     }
-    private fun sendJson(json: JSONObject) {
+    private fun sendJson(json: JSONObject, targetSocket: DatagramSocket? = socket) {
         val bytes=json.toString().toByteArray(Charsets.UTF_8)
-        try { hostAddress?.let { address -> socket?.let { it.send(DatagramPacket(bytes,bytes.size,address,port)) } } } catch (_: Exception) { }
+        try { hostAddress?.let { address -> targetSocket?.takeIf { !it.isClosed }?.send(DatagramPacket(bytes,bytes.size,address,port)) } } catch (_: Exception) { }
     }
     private fun disconnect(message: String?) {
         running=false; connected=false; rejectedByServer=false; stopRumble(); sender?.shutdownNow(); sender=null; socket?.close(); socket=null
