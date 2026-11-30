@@ -873,7 +873,6 @@ class MainActivity : Activity() {
         }
     }
     @Suppress("DEPRECATION")
-    @Suppress("DEPRECATION")
     private fun deviceVibrator(): Vibrator? {
         return try {
             val vibrator = if (Build.VERSION.SDK_INT >= 31) {
