@@ -111,6 +111,13 @@ class MainActivity : Activity() {
         header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
         header.addView(status)
+        connectButton = Button(this).apply {
+            text = "CONECTAR"; textSize = 9f; minHeight = 0
+            setPadding(dp(7), 0, dp(7), 0); setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(174, 0, 12))
+            setOnClickListener { showConnectionDialog() }
+        }
+        header.addView(connectButton)
         val settingsButton = Button(this).apply {
             text = "AJUSTES"; textSize = 9f; minHeight = 0
             setPadding(dp(8), 0, dp(8), 0); setTextColor(Color.WHITE)
@@ -118,15 +125,6 @@ class MainActivity : Activity() {
         }
         header.addView(settingsButton)
         root.addView(header)
-        root.addView(Button(this).apply {
-            text = "CONECTAR CON LA PC  •  CONFIGURAR"
-            textSize = 11f
-            minHeight = 0
-            setPadding(4, 0, 4, 0)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(20, 105, 210))
-            setTextColor(Color.WHITE)
-            setOnClickListener { showConnectionDialog() }
-        }, LinearLayout.LayoutParams(-1, 28))
 
         val profileRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         listOf("GENERAL" to "GENERAL", "PPSSPP" to "PPSSPP", "ACCION" to "ACCIÓN", "PERSONAL" to "PERSONAL").forEach { (key, label) ->
@@ -177,7 +175,7 @@ class MainActivity : Activity() {
         
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSizeDp = (screenHeightDp * 0.43f).toInt().coerceIn(136, 184)
+        val stickSizeDp = (screenHeightDp * 0.40f).toInt().coerceIn(128, 168)
         val stickSize = dp(stickSizeDp)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
@@ -208,7 +206,7 @@ class MainActivity : Activity() {
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
-        val faceSize = dp((screenHeightDp * 0.17f).toInt().coerceIn(54, 68))
+        val faceSize = dp((screenHeightDp * 0.16f).toInt().coerceIn(52, 62))
         val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(faceSize,faceSize))
@@ -230,8 +228,10 @@ class MainActivity : Activity() {
             }
             settingsPanel.addView(profileRow, LinearLayout.LayoutParams(-1, 44))
             settingsPanel.addView(tuning, LinearLayout.LayoutParams(-1, 48))
-            AlertDialog.Builder(this).setTitle("Perfiles y sensibilidad")
-                .setView(settingsPanel).setPositiveButton("Listo", null).show()
+            val settingsDialog = AlertDialog.Builder(this).setTitle("Perfiles y sensibilidad")
+                .setView(settingsPanel).setPositiveButton("Listo", null).create()
+            settingsDialog.setOnDismissListener { settingsPanel.removeAllViews() }
+            settingsDialog.show()
         }
         setContentView(root)
         applyProfile(activeProfile)
@@ -447,9 +447,9 @@ class MainActivity : Activity() {
     }
     private fun dpad(): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        box.addView(roundControlButton("▲","UP",62), LinearLayout.LayoutParams(dp(62),dp(62)))
+        box.addView(roundControlButton("⌃","UP",48), LinearLayout.LayoutParams(dp(48),dp(48)))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,62), LinearLayout.LayoutParams(dp(62),dp(62))) }
+        listOf(Triple("‹","LEFT",0),Triple("⌄","DOWN",1),Triple("›","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,48), LinearLayout.LayoutParams(dp(48),dp(48))) }
         box.addView(row); return box
     }
 
