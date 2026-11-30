@@ -507,7 +507,7 @@ class MainActivity : Activity() {
         override fun onDraw(canvas: Canvas) {
             val cx = width/2f; val cy = height/2f; val r = min(width,height)*0.39f
             canvas.drawCircle(cx,cy,r,base); canvas.drawCircle(cx,cy,r,ring)
-            canvas.drawCircle(cx+nx*r*0.68f,cy+ny*r*0.68f,r*0.36f,knob)
+            canvas.drawCircle(cx+nx*r*0.42f,cy+ny*r*0.42f,r*0.52f,knob)
         }
         override fun onTouchEvent(event: MotionEvent): Boolean {
             when (event.actionMasked) {
