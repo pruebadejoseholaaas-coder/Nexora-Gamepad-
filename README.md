@@ -1,12 +1,12 @@
 # Nexora Gamepad
 
-Versión de desarrollo: **0.7.0 (rediseño de interfaz en preparación)**.
+Versión de desarrollo: **0.7.0**.
 
 Convierte uno o varios teléfonos Android en un mando táctil para Windows mediante una conexión de red local.
 
 ## Funciones implementadas
 - Interfaz Android horizontal, rediseñada en azul oscuro y azul brillante, con cruceta a la izquierda, dos sticks centrales, botones A/B/X/Y a la derecha y gatillos superiores.
-- Asistente de conexión Android en español: explica que Windows genera el código, solicita la IPv4 y el código, y permite elegir Wi-Fi, anclaje USB o Bluetooth PAN.
+- Asistente de conexión Android en español: aparece automáticamente hasta completar el primer emparejamiento; explica que Windows genera el código, solicita la IPv4 y el código, y permite elegir Wi-Fi, anclaje USB o Bluetooth PAN.
 - Vibración háptica local configurable y recepción de vibración de retorno desde juegos cuando el backend XInput de Windows admite notificaciones.
 - Perfiles Android: General, PPSSPP, Acción y Personal, con sensibilidad, zona muerta, diseño Xbox/Nintendo y asignación de botones guardados por separado.
 - Editor visual para reasignar 14 controles digitales: A/B/X/Y, cruceta, L1/R1, Select/Start y pulsaciones L3/R3; permite asignaciones repetidas y guarda los cambios por perfil.
