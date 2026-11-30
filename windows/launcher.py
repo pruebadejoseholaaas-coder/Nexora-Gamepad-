@@ -93,7 +93,7 @@ class NexoraLauncher:
         self.log.configure(state="disabled")
         # Accept the receiver's current and legacy Spanish log formats.
         if "emparejamiento" in line.lower() and "código" in line.lower():
-            match = re.search(r"(?:^|\\D)(\\d{6})\\s*$", line)
+            match = re.search(r"(?:^|\D)(\d{6})\s*$", line)
             if match:
                 code = match.group(1)
                 self.code.set(code)
