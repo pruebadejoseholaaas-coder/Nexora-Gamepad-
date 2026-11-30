@@ -6,28 +6,31 @@ El receptor recibe por UDP los controles enviados por los teléfonos Android, co
 ## Primera ejecución
 1. Descarga `NexoraGamepad.exe` desde los artefactos de GitHub Actions o desde una versión publicada.
 2. Ejecuta el archivo en Windows. La aplicación abre una ventana para iniciar y detener el receptor, elegir el modo de entrada y consultar el código de emparejamiento.
-3. Elige **Automático** para intentar XInput, **Teclado** para usar PPSSPP o **Diagnóstico** para comprobar la conexión sin controlar un juego.
+3. Deja seleccionado **Teclado**, que viene por defecto y es la opción recomendada. **Automático** es experimental para intentar XInput; **Diagnóstico** solo comprueba la conexión.
 4. Si Windows Firewall pregunta, permite el acceso únicamente en redes privadas y de confianza.
 5. Cuando el receptor esté iniciado, mostrará un código temporal de seis dígitos y las direcciones IPv4 disponibles.
 6. En Android, introduce la IPv4 del adaptador de red que comparte conexión con el teléfono y el código mostrado en Windows.
 7. Pulsa **Detener** en Nexora cuando termines.
 
 ## Modos de control
-- **XInput:** se activa si `vgamepad` puede crear el mando virtual y hay un controlador virtual compatible instalado. No se instala ningún controlador automáticamente.
-- **Teclado:** selecciona el modo teclado en la ventana antes de iniciar. Consulta [PPSSPP.md](PPSSPP.md) para ver las teclas y configurar PPSSPP.
-- **Diagnóstico:** si no activas teclado y XInput no está disponible, el receptor recibe paquetes pero no envía controles al juego.
+- **Teclado (predeterminado y recomendado):** no necesita controladores virtuales. Consulta [PPSSPP.md](PPSSPP.md) para configurar las teclas.
+- **XInput automático (experimental):** usa `vgamepad` para intentar crear un mando Xbox 360 virtual. Si falla, Nexora muestra un aviso y activa el teclado. No instala controladores ni solicita permisos de administrador.
+- **Diagnóstico:** recibe paquetes, pero no envía controles a un juego.
 
-El backend actual usa `vgamepad`. Para crear un mando Xbox 360 virtual necesita un controlador compatible con XInput. ViGEmBus es el controlador que se usaba habitualmente con esta biblioteca, pero su proyecto oficial fue retirado y archivado en 2023 y ya no recibe actualizaciones.
+### Estado de los controladores virtuales investigados
 
-### Si XInput no está disponible
+| Opción | Compatibilidad publicada | Riesgos, licencia y decisión |
+|---|---|---|
+| ViGEmBus | Windows 10/11 en versiones 1.17+; x86, x64 y ARM64 | BSD-3-Clause. Controlador de núcleo retirado; repositorio archivado el 2-11-2023. No se recomienda ni es requisito. |
+| HIDMaestro | Windows 10/11 x64 y Windows 11 ARM64 | MIT, .NET 10 y administrador. Usa UMDF2 con certificado local propio en x64; USB/IP en ARM64. No está integrado ni validado por Nexora. |
+| VIIPER | Windows mediante USB/IP y usbip-win2 | `libVIIPER` GPL-3.0; el servidor y clientes tienen licencias separadas. Requiere controlador USB/IP de núcleo e instalación administrativa. No está integrado ni validado por Nexora. |
 
-- Al elegir **Automático**, Nexora intenta crear el mando virtual.
-- Si no puede, muestra el motivo y activa automáticamente **Teclado**. Así puedes seguir usando PPSSPP sin ese controlador.
-- Nexora no instala controladores, no solicita permisos de administrador y no modifica Windows por su cuenta.
-- La prueba automática simula que el controlador no está disponible y verifica el cambio al teclado. Aún falta comprobar la creación real del mando XInput en una PC física.
+La recomendación para esta versión es **usar Teclado**. No instales ViGEmBus ni otro controlador para poder probar Nexora. HIDMaestro y VIIPER son opciones investigadas, no sustitutos comprobados de `vgamepad`.
 
-Si una persona adulta decide instalar ViGEmBus pese a que está retirado, debe revisar primero el estado del proyecto y usar únicamente el instalador ofrecido en la página oficial de [versiones de ViGEmBus](https://github.com/nefarius/ViGEmBus/releases). El procedimiento general es descargar el instalador oficial adecuado para Windows, ejecutarlo y seguir sus indicaciones, reiniciar Windows y volver a abrir Nexora en modo **Automático**. No uses instaladores de páginas de terceros ni ignores avisos de seguridad de Windows. No podemos garantizar que este controlador retirado funcione en todos los equipos actuales.
-
+Fuentes oficiales:
+- https://github.com/nefarius/ViGEmBus
+- https://github.com/hifihedgehog/HIDMaestro
+- https://github.com/Alia5/VIIPER
 
 ## Conexión
 - **Wi-Fi:** PC y teléfonos en la misma red local.
