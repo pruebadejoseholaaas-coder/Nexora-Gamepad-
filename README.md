@@ -10,7 +10,7 @@ Convierte uno o varios teléfonos Android en un mando táctil para Windows media
 - Vibración háptica local configurable y recepción de vibración de retorno desde juegos cuando el backend XInput de Windows admite notificaciones.
 - Perfiles Android: General, PPSSPP, Acción y Personal, con sensibilidad, zona muerta, diseño Xbox/Nintendo y asignación de botones guardados por separado.
 - Editor visual para reasignar 14 controles digitales: A/B/X/Y, cruceta, L1/R1, Select/Start y pulsaciones L3/R3; permite asignaciones repetidas y guarda los cambios por perfil.
-- Conexión UDP local con emparejamiento, confirmación, reconexión y detección de pérdida de respuesta.
+- Conexión UDP local con emparejamiento, confirmación, reconexión y detección de pérdida de respuesta. Android libera botones y ejes al desconectarse o pasar al segundo plano.
 - Código temporal de emparejamiento de seis dígitos generado por Windows y limitación de intentos incorrectos por IP.
 - Aplicación de escritorio para Windows con interfaz gráfica: iniciar/detener, elegir modo XInput automático/teclado/diagnóstico y consultar el código de emparejamiento y las direcciones IP. El cierre ordenado libera los controles.
 - Receptor Windows con salida XInput opcional (requiere un controlador virtual compatible instalado) y liberación automática de controles.
