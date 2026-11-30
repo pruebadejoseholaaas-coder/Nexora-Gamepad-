@@ -17,7 +17,17 @@ El receptor recibe por UDP los controles enviados por los teléfonos Android, co
 - **Teclado:** selecciona el modo teclado en la ventana antes de iniciar. Consulta [PPSSPP.md](PPSSPP.md) para ver las teclas y configurar PPSSPP.
 - **Diagnóstico:** si no activas teclado y XInput no está disponible, el receptor recibe paquetes pero no envía controles al juego.
 
-El backend actual usa `vgamepad`. Su funcionamiento depende de un controlador virtual compatible; ViGEmBus está archivado y no se distribuye con Nexora. El modo teclado es la alternativa que no necesita ese controlador.
+El backend actual usa `vgamepad`. Para crear un mando Xbox 360 virtual necesita un controlador compatible con XInput. ViGEmBus es el controlador que se usaba habitualmente con esta biblioteca, pero su proyecto oficial fue retirado y archivado en 2023 y ya no recibe actualizaciones.
+
+### Si XInput no está disponible
+
+- Al elegir **Automático**, Nexora intenta crear el mando virtual.
+- Si no puede, muestra el motivo y activa automáticamente **Teclado**. Así puedes seguir usando PPSSPP sin ese controlador.
+- Nexora no instala controladores, no solicita permisos de administrador y no modifica Windows por su cuenta.
+- La prueba automática simula que el controlador no está disponible y verifica el cambio al teclado. Aún falta comprobar la creación real del mando XInput en una PC física.
+
+Si una persona adulta decide instalar ViGEmBus pese a que está retirado, debe revisar primero el estado del proyecto y usar únicamente el instalador ofrecido en la página oficial de [versiones de ViGEmBus](https://github.com/nefarius/ViGEmBus/releases). El procedimiento general es descargar el instalador oficial adecuado para Windows, ejecutarlo y seguir sus indicaciones, reiniciar Windows y volver a abrir Nexora en modo **Automático**. No uses instaladores de páginas de terceros ni ignores avisos de seguridad de Windows. No podemos garantizar que este controlador retirado funcione en todos los equipos actuales.
+
 
 ## Conexión
 - **Wi-Fi:** PC y teléfonos en la misma red local.
