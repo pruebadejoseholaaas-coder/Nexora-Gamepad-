@@ -445,12 +445,74 @@ class MainActivity : Activity() {
             button.alpha = if (selected) 1.0f else 0.78f
         }
     }
-    private fun dpad(): View {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        box.addView(roundControlButton("⌃","UP",48), LinearLayout.LayoutParams(dp(48),dp(48)))
-        val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("‹","LEFT",0),Triple("⌄","DOWN",1),Triple("›","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,48), LinearLayout.LayoutParams(dp(48),dp(48))) }
-        box.addView(row); return box
+    private fun dpad(): View = DpadView()
+
+    private inner class DpadView : View(this@MainActivity) {
+        private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(151, 0, 10) }
+        private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(92, 0, 8); style = Paint.Style.STROKE
+            strokeWidth = dp(5).toFloat()
+        }
+        private val arrows = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(255, 218, 213); textAlign = Paint.Align.CENTER
+            textSize = dp(31).toFloat(); typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+        private var activeDirection: String? = null
+        private var pointerId = -1
+
+        override fun onDraw(canvas: Canvas) {
+            val radius = min(width, height) * 0.47f
+            val cx = width / 2f
+            val cy = height / 2f
+            canvas.drawCircle(cx, cy, radius, disc)
+            canvas.drawCircle(cx, cy, radius, outline)
+            val offset = radius * 0.57f
+            val baseline = - (arrows.ascent() + arrows.descent()) / 2f
+            canvas.drawText("⌃", cx, cy - offset + baseline, arrows)
+            canvas.drawText("‹", cx - offset, cy + baseline, arrows)
+            canvas.drawText("⌄", cx, cy + offset + baseline, arrows)
+            canvas.drawText("›", cx + offset, cy + baseline, arrows)
+        }
+
+        private fun updateDirection(x: Float, y: Float) {
+            val dx = x - width / 2f
+            val dy = y - height / 2f
+            val next = if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                if (dx < 0) "LEFT" else "RIGHT"
+            } else {
+                if (dy < 0) "UP" else "DOWN"
+            }
+            synchronized(lock) {
+                activeDirection?.let { pressed.remove(it) }
+                activeDirection = next
+                pressed.add(next)
+            }
+        }
+
+        private fun releaseDirection() {
+            synchronized(lock) { activeDirection?.let { pressed.remove(it) } }
+            activeDirection = null
+            pointerId = -1
+        }
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    pointerId = event.getPointerId(0)
+                    updateDirection(event.x, event.y)
+                    vibrateTap()
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val index = event.findPointerIndex(pointerId)
+                    if (index >= 0) updateDirection(event.getX(index), event.getY(index))
+                }
+                MotionEvent.ACTION_POINTER_UP -> {
+                    if (event.getPointerId(event.actionIndex) == pointerId) releaseDirection()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> releaseDirection()
+            }
+            return true
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
