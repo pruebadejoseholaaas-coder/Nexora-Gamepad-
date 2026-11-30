@@ -270,7 +270,7 @@ class ProtocolTests(unittest.TestCase):
         parsed = main.parse_input({
             "type": "input", "version": 1, "buttons": ["A"],
             "axes": {"leftX": 4, "leftY": float("nan"),
-                     "leftTrigger": -2, "rightTrigger": "0.75"}
+                     "leftTrigger": -2, "rightTrigger": 0.75}
         })
         self.assertEqual(parsed[0], {"A"})
         self.assertEqual(parsed[1], {
