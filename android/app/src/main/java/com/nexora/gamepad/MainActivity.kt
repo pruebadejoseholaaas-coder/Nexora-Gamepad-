@@ -45,6 +45,8 @@ class MainActivity : Activity() {
     @Volatile private var connected = false
     @Volatile private var lastResponseAt = 0L
     @Volatile private var lastHelloAt = 0L
+    @Volatile private var pairingStartedAt = 0L
+    @Volatile private var connectionWarningShown = false
     @Volatile private var lastRumbleAt = 0L
     @Volatile private var rejectedByServer = false
     @Volatile private var pairingCode = ""
@@ -553,6 +555,8 @@ class MainActivity : Activity() {
         running=true
         rejectedByServer=false
         lastHelloAt=0L
+        pairingStartedAt=System.currentTimeMillis()
+        connectionWarningShown=false
         var usedSystemRoute = selectedNetwork == null
         try {
             socket = try {
@@ -591,6 +595,7 @@ class MainActivity : Activity() {
                             }
                             "hello_ack", "input_ack" -> {
                                 connected = true
+                                connectionWarningShown = false
                                 if (response.optString("type") == "hello_ack") {
                                     getSharedPreferences("nexora_settings", MODE_PRIVATE)
                                         .edit().putBoolean("connection_setup_completed", true).apply()
@@ -631,7 +636,21 @@ class MainActivity : Activity() {
                     connected = false
                     runOnUiThread { stopRumble(); status.text = "● PC SIN RESPUESTA"; status.setTextColor(Color.rgb(255,190,90)); connectButton.text = "REINTENTANDO..." }
                 }
-                if (connected) sendState() else if (!rejectedByServer && System.currentTimeMillis() - lastHelloAt >= 700) { lastHelloAt = System.currentTimeMillis(); sendHello() }
+                if (connected) {
+                    sendState()
+                } else if (!rejectedByServer) {
+                    val now = System.currentTimeMillis()
+                    if (!connectionWarningShown && pairingStartedAt > 0L && now - pairingStartedAt >= 15_000L) {
+                        connectionWarningShown = true
+                        runOnUiThread {
+                            if (!isFinishing) {
+                                status.text = "● SIN RESPUESTA: REVISA IP, CÓDIGO Y RED"
+                                status.setTextColor(Color.rgb(255, 170, 90))
+                            }
+                        }
+                    }
+                    if (now - lastHelloAt >= 700) { lastHelloAt = now; sendHello() }
+                }
             }
         },0,33,TimeUnit.MILLISECONDS)
     }
