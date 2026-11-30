@@ -174,14 +174,21 @@ class MainActivity : Activity() {
         tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 24, 1f))
         
 
-        val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSizeDp = (screenHeightDp * 0.40f).toInt().coerceIn(128, 168)
+        // Ajustar el tamaño al espacio real en dp: 1200x720 puede equivaler a
+        // anchos lógicos muy distintos según la densidad de cada teléfono.
+        val density = resources.displayMetrics.density
+        val screenHeightDp = (resources.displayMetrics.heightPixels / density).toInt()
+        val screenWidthDp = (resources.displayMetrics.widthPixels / density).toInt()
+        val controlColumnDp = (screenWidthDp - 20).coerceAtLeast(1) / 4.2f
+        val stickSizeDp = minOf(screenHeightDp * 0.40f, controlColumnDp * 0.94f)
+            .toInt().coerceIn(84, 168)
         val stickSize = dp(stickSizeDp)
+        val shoulderScale = (screenHeightDp / 400f).coerceIn(0.62f, 1f)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
-            Triple("LT", "LT", 76), Triple("LB", "LB", 66),
-            Triple("Ⅱ", "BACK", 52), Triple("☰", "START", 52),
-            Triple("RB", "RB", 66), Triple("RT", "RT", 76)
+            Triple("LT", "LT", (76 * shoulderScale).toInt()), Triple("LB", "LB", (66 * shoulderScale).toInt()),
+            Triple("Ⅱ", "BACK", (52 * shoulderScale).toInt()), Triple("☰", "START", (52 * shoulderScale).toInt()),
+            Triple("RB", "RB", (66 * shoulderScale).toInt()), Triple("RT", "RT", (76 * shoulderScale).toInt())
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
             val slot = LinearLayout(this).apply { gravity = Gravity.CENTER }
@@ -206,10 +213,11 @@ class MainActivity : Activity() {
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
-        val faceSize = dp((screenHeightDp * 0.16f).toInt().coerceIn(52, 62))
-        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(faceSize,faceSize))
-        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(faceSize,faceSize))
-        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(faceSize,faceSize))
+        val faceSizeDp = minOf(screenHeightDp * 0.16f, screenWidthDp * 0.135f).toInt().coerceIn(38, 62)
+        val faceSize = dp(faceSizeDp)
+        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize))
+        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize))
+        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize))
         face.addView(row1); face.addView(row2); face.addView(row3)
         game.addView(face, LinearLayout.LayoutParams(0,-1,1f))
         root.addView(game, LinearLayout.LayoutParams(-1,0,1f))
@@ -340,8 +348,8 @@ class MainActivity : Activity() {
 
     private fun mappedButton(position: String): String = buttonMapping[position] ?: position
 
-    private fun faceButton(position: String): Button {
-        val button = roundControlButton(position, position, 64)
+    private fun faceButton(position: String, diameterDp: Int): Button {
+        val button = roundControlButton(position, position, diameterDp)
         button.text = mappedButton(position)
         faceButtons[position] = button
         return button
