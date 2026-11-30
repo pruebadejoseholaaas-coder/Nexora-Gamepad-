@@ -60,6 +60,7 @@ class MainActivity : Activity() {
     private lateinit var ipField: EditText
     private lateinit var codeField: EditText
     private lateinit var connectButton: Button
+    private var connectionDialog: AlertDialog? = null
     private var haptics = true
     private var stickSensitivity = 1.0f
     private var stickDeadzone = 0.08f
@@ -253,11 +254,14 @@ class MainActivity : Activity() {
             .setNegativeButton("Cerrar", null)
             .setPositiveButton("Conectar", null)
             .create()
+        connectionDialog = dialog
         dialog.setOnShowListener {
             connectButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             connectButton.setOnClickListener {
-                connectToPc()
-                dialog.dismiss()
+                if (connectToPc()) {
+                    connectButton.isEnabled = false
+                    connectButton.text = "BUSCANDO..."
+                }
             }
         }
         dialog.show()
@@ -539,16 +543,18 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun connectToPc() {
+    private fun connectToPc(): Boolean {
         val candidate=ipField.text.toString().trim()
         val resolvedAddress = parseIpv4(candidate)
-        if (resolvedAddress == null) { status.text="● INTRODUCE UNA IPv4 VÁLIDA"; return }
+        if (resolvedAddress == null) { status.text="● INTRODUCE UNA IPv4 VÁLIDA"; connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
         val enteredCode = codeField.text.toString().trim()
-        if (!enteredCode.matches(Regex("\\d{6}"))) { status.text="● INTRODUCE EL CÓDIGO DE 6 DÍGITOS"; return }
+        if (!enteredCode.matches(Regex("\\d{6}"))) { status.text="● INTRODUCE EL CÓDIGO DE 6 DÍGITOS"; connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
         val selectedNetwork = try { findSelectedNetwork() } catch (_: Exception) { null }
         if (selectedNetwork == null && transport == "WIFI") {
             status.text = "● CONÉCTATE A UNA RED WI-FI"
-            return
+            connectButton.isEnabled = true
+            connectButton.text = "REINTENTAR"
+            return false
         }
         disconnect(null); host=candidate; hostAddress=resolvedAddress; pairingCode=enteredCode
         getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putString("pc_ip", host).apply()
@@ -571,8 +577,9 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             running = false
             status.text = "● NO SE PUDO ABRIR LA CONEXIÓN"
-            connectButton.text = "CONECTAR"
-            return
+            connectButton.isEnabled = true
+            connectButton.text = "REINTENTAR"
+            return false
         }
         status.text = if (usedSystemRoute) "● BUSCANDO PC (RUTA DEL SISTEMA)..." else "● BUSCANDO PC..."
         connectButton.text="BUSCANDO..."
@@ -590,6 +597,7 @@ class MainActivity : Activity() {
                                 runOnUiThread {
                                     status.text = "● LÍMITE DE TELÉFONOS ALCANZADO"
                                     status.setTextColor(Color.rgb(255, 150, 90))
+                                    connectButton.isEnabled = true
                                     connectButton.text = "REINTENTAR"
                                 }
                             }
@@ -599,6 +607,10 @@ class MainActivity : Activity() {
                                 if (response.optString("type") == "hello_ack") {
                                     getSharedPreferences("nexora_settings", MODE_PRIVATE)
                                         .edit().putBoolean("connection_setup_completed", true).apply()
+                                    runOnUiThread {
+                                        connectionDialog?.dismiss()
+                                        connectionDialog = null
+                                    }
                                 }
                                 lastResponseAt = System.currentTimeMillis()
                                 val peer = packet.address.hostAddress ?: host
@@ -646,6 +658,10 @@ class MainActivity : Activity() {
                             if (!isFinishing) {
                                 status.text = "● SIN RESPUESTA: REVISA IP, CÓDIGO Y RED"
                                 status.setTextColor(Color.rgb(255, 170, 90))
+                                if (::connectButton.isInitialized) {
+                                    connectButton.isEnabled = true
+                                    connectButton.text = "REINTENTAR"
+                                }
                             }
                         }
                     }
@@ -653,6 +669,7 @@ class MainActivity : Activity() {
                 }
             }
         },0,33,TimeUnit.MILLISECONDS)
+        return true
     }
 
     private fun sendHello() = sendJson(JSONObject().put("type","hello").put("version",1).put("code",pairingCode))
