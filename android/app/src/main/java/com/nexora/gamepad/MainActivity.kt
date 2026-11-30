@@ -199,7 +199,7 @@ class MainActivity : Activity() {
             setPadding(22, 8, 22, 4)
         }
         panel.addView(TextView(this).apply {
-            text = "1. Abre Nexora Gamepad en Windows y pulsa «Iniciar receptor».\n2. Windows mostrará la dirección IPv4 y generará el código.\n3. Escribe aquí esos datos y pulsa «Conectar»."
+            text = "1. Abre Nexora Gamepad en Windows y pulsa «Iniciar conexión».\n2. Windows mostrará la dirección IPv4 y generará el código de seis dígitos.\n3. Escribe aquí esos datos y pulsa «Conectar»."
             textSize = 14f
             setTextColor(Color.DKGRAY)
         })
