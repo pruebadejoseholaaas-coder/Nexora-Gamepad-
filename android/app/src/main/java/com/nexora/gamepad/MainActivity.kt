@@ -63,6 +63,7 @@ class MainActivity : Activity() {
     private lateinit var connectButton: Button
     private var connectionDialog: AlertDialog? = null
     private var haptics = true
+    private var vibrationAvailable = false
     private var stickSensitivity = 1.0f
     private var stickDeadzone = 0.08f
     private var transport = "WIFI"
@@ -84,7 +85,8 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = 5894 or 1024 or 512 or 4096
         val preferences = getSharedPreferences("nexora_settings", MODE_PRIVATE)
         host = preferences.getString("pc_ip", host) ?: host
-        haptics = preferences.getBoolean("haptics", true)
+        vibrationAvailable = deviceVibrator() != null
+        haptics = preferences.getBoolean("haptics", true) && vibrationAvailable
         transport = preferences.getString("transport", "WIFI") ?: "WIFI"
         activeProfile = (preferences.getString("active_profile", "GENERAL") ?: "GENERAL")
             .takeIf { it in setOf("GENERAL", "PPSSPP", "ACCION", "PERSONAL") } ?: "GENERAL"
@@ -223,12 +225,36 @@ class MainActivity : Activity() {
         root.addView(game, LinearLayout.LayoutParams(-1,0,1f))
 
         val footer = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        faceLayoutButton = Button(this).apply { textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { toggleFaceLayout() } }
+        fun footerButton(label: String, action: () -> Unit): Button = Button(this).apply {
+            text = label
+            textSize = 10f
+            minHeight = dp(36)
+            setPadding(dp(9), dp(2), dp(9), dp(2))
+            setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(17, 59, 105))
+            setOnClickListener { action() }
+        }
+        faceLayoutButton = footerButton("", ::toggleFaceLayout)
         footer.addView(faceLayoutButton)
-        footer.addView(Button(this).apply { text = "MAPEAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { showButtonMappingEditor() } })
-        footer.addView(Button(this).apply { text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { haptics = !haptics; if (!haptics) stopRumble(); getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putBoolean("haptics", haptics).apply(); text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA" } })
-        footer.addView(Button(this).apply { text = "DESCONECTAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { disconnect("Desconectado") } })
-        root.addView(footer, LinearLayout.LayoutParams(-1, 30))
+        footer.addView(footerButton("MAPEAR", ::showButtonMappingEditor))
+        lateinit var vibrationButton: Button
+        vibrationButton = footerButton(
+            if (vibrationAvailable) {
+                if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"
+            } else {
+                "VIBRACIÓN: NO DISPONIBLE"
+            }
+        ) {
+            if (!vibrationAvailable) return@footerButton
+            haptics = !haptics
+            if (!haptics) stopRumble()
+            getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putBoolean("haptics", haptics).apply()
+            vibrationButton.text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"
+        }
+        vibrationButton.isEnabled = vibrationAvailable
+        footer.addView(vibrationButton)
+        footer.addView(footerButton("DESCONECTAR") { disconnect("Desconectado") })
+        root.addView(footer, LinearLayout.LayoutParams(-1, dp(44)))
         settingsButton.setOnClickListener {
             val settingsPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -847,10 +873,25 @@ class MainActivity : Activity() {
         }
     }
     @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION")
+    private fun deviceVibrator(): Vibrator? {
+        return try {
+            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                getSystemService(VIBRATOR_SERVICE) as? Vibrator
+            }
+            vibrator?.takeIf { it.hasVibrator() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    @Suppress("DEPRECATION")
     private fun vibrateRumble(durationMs: Long, strength: Double) {
-        if (!haptics) return
+        if (!haptics || !vibrationAvailable) return
+        val vibrator = deviceVibrator() ?: return
         try {
-            val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator else getSystemService(VIBRATOR_SERVICE) as Vibrator
             if (Build.VERSION.SDK_INT >= 26) {
                 val amplitude = (strength * 255.0).toInt().coerceIn(1, 255)
                 vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude))
@@ -860,20 +901,16 @@ class MainActivity : Activity() {
         } catch (_: Exception) { }
     }
 
-    @Suppress("DEPRECATION")
     private fun stopRumble() {
-        try {
-            val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator else getSystemService(VIBRATOR_SERVICE) as Vibrator
-            vibrator.cancel()
-        } catch (_: Exception) { }
+        deviceVibrator()?.cancel()
     }
 
     @Suppress("DEPRECATION")
     private fun vibrateTap() {
-        if (!haptics) return
+        if (!haptics || !vibrationAvailable) return
+        val vibrator = deviceVibrator() ?: return
         try {
-            val vibrator: Vibrator = if (Build.VERSION.SDK_INT>=31) getSystemService(VibratorManager::class.java).defaultVibrator else getSystemService(VIBRATOR_SERVICE) as Vibrator
-            if (Build.VERSION.SDK_INT>=26) vibrator.vibrate(VibrationEffect.createOneShot(18,65)) else vibrator.vibrate(18)
+            if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(18, 65)) else vibrator.vibrate(18)
         } catch (_: Exception) { }
     }
     override fun onStop() {
