@@ -198,6 +198,16 @@ class MainActivity : Activity() {
         root.addView(footer)
         setContentView(root)
         applyProfile(activeProfile)
+
+        // En la primera apertura, mostrar directamente la configuración para que
+        // el usuario no tenga que buscar el acceso de conexión.
+        root.post {
+            val prefs = getSharedPreferences("nexora_settings", MODE_PRIVATE)
+            if (!prefs.getBoolean("connection_setup_seen", false)) {
+                prefs.edit().putBoolean("connection_setup_seen", true).apply()
+                showConnectionDialog()
+            }
+        }
     }
 
     private fun showConnectionDialog() {
