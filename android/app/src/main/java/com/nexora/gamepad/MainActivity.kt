@@ -153,7 +153,7 @@ class MainActivity : Activity() {
         root.addView(tuning)
 
         val shoulders = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("L1","LB",1f), Triple("L2","LT",1f), Triple("SELECT","BACK",1f), Triple("START","START",1f), Triple("R2","RT",1f), Triple("R1","RB",1f)).forEach {
+        listOf(Triple("L1","LB",1f), Triple("L2","LT",1f), Triple("ATRÁS","BACK",1f), Triple("INICIO","START",1f), Triple("R2","RT",1f), Triple("R1","RB",1f)).forEach {
             shoulders.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(0,36,it.third))
         }
         root.addView(shoulders)
@@ -199,7 +199,7 @@ class MainActivity : Activity() {
             setPadding(22, 8, 22, 4)
         }
         panel.addView(TextView(this).apply {
-            text = "1. Abre Nexora Gamepad en Windows y pulsa «Iniciar receptor».\\n2. Windows mostrará la dirección IPv4 y generará el código.\\n3. Escribe aquí esos datos y pulsa «Conectar»."
+            text = "1. Abre Nexora Gamepad en Windows y pulsa «Iniciar receptor».\n2. Windows mostrará la dirección IPv4 y generará el código.\n3. Escribe aquí esos datos y pulsa «Conectar»."
             textSize = 14f
             setTextColor(Color.DKGRAY)
         })
