@@ -108,28 +108,33 @@ class MainActivity : Activity() {
     private fun buildInterface() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(7, 15, 31)) }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 18f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 32, 1f))
+        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
         header.addView(status); root.addView(header)
         root.addView(Button(this).apply {
             text = "CONECTAR CON LA PC  •  CONFIGURAR"
-            textSize = 12f
+            textSize = 11f
+            minHeight = 0
+            setPadding(4, 0, 4, 0)
             backgroundTintList = ColorStateList.valueOf(Color.rgb(20, 105, 210))
             setTextColor(Color.WHITE)
             setOnClickListener { showConnectionDialog() }
-        }, LinearLayout.LayoutParams(-1, 34))
+        }, LinearLayout.LayoutParams(-1, 28))
 
         val profileRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         listOf("GENERAL" to "GENERAL", "PPSSPP" to "PPSSPP", "ACCION" to "ACCIÓN", "PERSONAL" to "PERSONAL").forEach { (key, label) ->
             val profileButton = Button(this).apply {
                 text = label
-                textSize = 9f
+                textSize = 8f
+                minHeight = 0
+                minWidth = 0
+                setPadding(2, 0, 2, 0)
                 setOnClickListener { applyProfile(key) }
             }
             profileButtons[key] = profileButton
-            profileRow.addView(profileButton, LinearLayout.LayoutParams(0, 26, 1f))
+            profileRow.addView(profileButton, LinearLayout.LayoutParams(0, 24, 1f))
         }
-        root.addView(profileRow)
+        root.addView(profileRow, LinearLayout.LayoutParams(-1, 24))
 
         val tuning = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val sensitivityLabel = TextView(this).apply { text = "Sensibilidad"; textSize = 11f; setTextColor(Color.WHITE) }
@@ -146,7 +151,7 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         }
-        tuning.addView(sensitivityControl, LinearLayout.LayoutParams(0, 28, 1f))
+        tuning.addView(sensitivityControl, LinearLayout.LayoutParams(0, 24, 1f))
         val deadzoneLabel = TextView(this).apply { text = "Zona muerta"; textSize = 11f; setTextColor(Color.WHITE) }
         tuning.addView(deadzoneLabel)
         deadzoneControl = SeekBar(this).apply {
@@ -161,16 +166,16 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         }
-        tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 28, 1f))
-        root.addView(tuning)
+        tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 24, 1f))
+        root.addView(tuning, LinearLayout.LayoutParams(-1, 24))
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSize = (screenHeightDp * 0.32f).toInt().coerceIn(104, 168)
+        val stickSize = (screenHeightDp * 0.30f).toInt().coerceIn(96, 154)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
-            Triple("LT", "LT", 82), Triple("LB", "LB", 68),
-            Triple("Ⅱ", "BACK", 54), Triple("☰", "START", 54),
-            Triple("RB", "RB", 68), Triple("RT", "RT", 82)
+            Triple("LT", "LT", 70), Triple("LB", "LB", 58),
+            Triple("Ⅱ", "BACK", 46), Triple("☰", "START", 46),
+            Triple("RB", "RB", 58), Triple("RT", "RT", 70)
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
             val slot = LinearLayout(this).apply { gravity = Gravity.CENTER }
@@ -186,12 +191,12 @@ class MainActivity : Activity() {
 
         val leftStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         leftStick.addView(JoystickView("leftX", "leftY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        leftStick.addView(roundControlButton("L3", "LS", 38), LinearLayout.LayoutParams(38, 38))
+        leftStick.addView(roundControlButton("L3", "LS", 30), LinearLayout.LayoutParams(30, 30))
         game.addView(leftStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val rightStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         rightStick.addView(JoystickView("rightX", "rightY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        rightStick.addView(roundControlButton("R3", "RS", 38), LinearLayout.LayoutParams(38, 38))
+        rightStick.addView(roundControlButton("R3", "RS", 30), LinearLayout.LayoutParams(30, 30))
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
@@ -204,12 +209,12 @@ class MainActivity : Activity() {
         root.addView(game, LinearLayout.LayoutParams(-1,0,1f))
 
         val footer = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        faceLayoutButton = Button(this).apply { textSize = 9f; setOnClickListener { toggleFaceLayout() } }
+        faceLayoutButton = Button(this).apply { textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { toggleFaceLayout() } }
         footer.addView(faceLayoutButton)
-        footer.addView(Button(this).apply { text = "MAPEAR"; textSize = 9f; setOnClickListener { showButtonMappingEditor() } })
-        footer.addView(Button(this).apply { text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"; setOnClickListener { haptics = !haptics; if (!haptics) stopRumble(); getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putBoolean("haptics", haptics).apply(); text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA" } })
-        footer.addView(Button(this).apply { text = "DESCONECTAR"; setOnClickListener { disconnect("Desconectado") } })
-        root.addView(footer)
+        footer.addView(Button(this).apply { text = "MAPEAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { showButtonMappingEditor() } })
+        footer.addView(Button(this).apply { text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { haptics = !haptics; if (!haptics) stopRumble(); getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putBoolean("haptics", haptics).apply(); text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA" } })
+        footer.addView(Button(this).apply { text = "DESCONECTAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { disconnect("Desconectado") } })
+        root.addView(footer, LinearLayout.LayoutParams(-1, 32))
         setContentView(root)
         applyProfile(activeProfile)
 
