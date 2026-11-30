@@ -88,8 +88,8 @@ jobs:
             sleep 2
             mkdir -p layout-preview
             adb exec-out screencap -p > layout-preview/nexora-1200x720.png
-            adb shell uiautomator dump /sdcard/nexora-window.xml
-            adb pull /sdcard/nexora-window.xml layout-preview/nexora-window.xml
+            # La captura PNG es la evidencia visual; no dependemos del volcado XML
+            # porque Android puede bloquear su lectura desde adb pull.
       - uses: actions/upload-artifact@v4
         with:
           name: Nexora-Gamepad-Layout-1200x720
