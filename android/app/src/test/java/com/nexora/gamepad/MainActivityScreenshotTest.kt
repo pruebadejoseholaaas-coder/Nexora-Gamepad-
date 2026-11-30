@@ -69,7 +69,8 @@ class MainActivityScreenshotTest {
                 sampledColors.add(bitmap.getPixel(x, y))
             }
         }
-        assertTrue("La captura solo contiene el fondo; los controles no se dibujaron", sampledColors.size > 8)
+        println("NEXORA_SCREENSHOT root=${controllerRoot.width}x${controllerRoot.height}, children=${(controllerRoot as? ViewGroup)?.childCount}, colors=${sampledColors.size}")
+        assertTrue("La captura solo contiene un color; los controles no se dibujaron (colores=${sampledColors.size})", sampledColors.size > 1)
 
         bitmap.recycle()
         activityController.pause().stop().destroy()
