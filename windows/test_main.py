@@ -273,5 +273,41 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(main.requested_mode_from_args(["main.py", "--mode"]))
         self.assertIsNone(main.requested_mode_from_args(["main.py"]))
 
+    def test_auto_mode_falls_back_to_keyboard_when_virtual_driver_is_missing(self):
+        def missing_driver():
+            raise RuntimeError("ViGEmBus device not found")
+        pad, keyboard_mode, messages = main.select_input_backend(
+            "auto", gamepad_available=True, gamepad_factory=missing_driver
+        )
+        self.assertIsNone(pad)
+        self.assertTrue(keyboard_mode)
+        self.assertTrue(any("ViGEmBus" in message for message in messages))
+        self.assertTrue(any("teclado" in message.lower() for message in messages))
+
+    def test_auto_mode_falls_back_when_vgamepad_library_is_unavailable(self):
+        pad, keyboard_mode, messages = main.select_input_backend(
+            "auto", gamepad_available=False
+        )
+        self.assertIsNone(pad)
+        self.assertTrue(keyboard_mode)
+        self.assertTrue(any("biblioteca" in message.lower() for message in messages))
+
+    def test_diagnostic_mode_does_not_enable_keyboard_fallback(self):
+        pad, keyboard_mode, messages = main.select_input_backend(
+            "diagnostic", gamepad_available=False
+        )
+        self.assertIsNone(pad)
+        self.assertFalse(keyboard_mode)
+        self.assertIn("Modo diagnóstico seleccionado desde la interfaz.", messages)
+
+    def test_keyboard_mode_does_not_attempt_xinput(self):
+        def should_not_run():
+            raise AssertionError("XInput factory must not run in keyboard mode")
+        pad, keyboard_mode, messages = main.select_input_backend(
+            "keyboard", gamepad_available=True, gamepad_factory=should_not_run
+        )
+        self.assertIsNone(pad)
+        self.assertTrue(keyboard_mode)
+
 if __name__ == "__main__":
     unittest.main()
