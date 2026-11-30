@@ -175,9 +175,9 @@ class MainActivity : Activity() {
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(54,48))
-        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(68,60)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(68,60))
-        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(68,60))
+        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(76,68))
+        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(76,68)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(76,68))
+        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(76,68))
         face.addView(row1); face.addView(row2); face.addView(row3)
         game.addView(face, LinearLayout.LayoutParams(0,-1,1f))
         root.addView(game, LinearLayout.LayoutParams(-1,0,1f))
@@ -242,7 +242,8 @@ class MainActivity : Activity() {
             .setPositiveButton("Conectar", null)
             .create()
         dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            connectButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            connectButton.setOnClickListener {
                 connectToPc()
                 dialog.dismiss()
             }
@@ -390,9 +391,9 @@ class MainActivity : Activity() {
     }
     private fun dpad(): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        box.addView(controlButton("↑","UP"), LinearLayout.LayoutParams(48,30))
+        box.addView(controlButton("▲","UP"), LinearLayout.LayoutParams(76,58))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("←","LEFT",0),Triple("↓","DOWN",1),Triple("→","RIGHT",2)).forEach { row.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(56,36)) }
+        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(76,62)) }
         box.addView(row); return box
     }
 
