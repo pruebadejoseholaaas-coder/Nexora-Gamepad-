@@ -108,7 +108,7 @@ class MainActivity : Activity() {
     private fun buildInterface() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(7, 15, 31)) }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 18f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 38, 1f))
+        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 18f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 32, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
         header.addView(status); root.addView(header)
         root.addView(Button(this).apply {
@@ -117,7 +117,7 @@ class MainActivity : Activity() {
             backgroundTintList = ColorStateList.valueOf(Color.rgb(20, 105, 210))
             setTextColor(Color.WHITE)
             setOnClickListener { showConnectionDialog() }
-        }, LinearLayout.LayoutParams(-1, 42))
+        }, LinearLayout.LayoutParams(-1, 34))
 
         val profileRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         listOf("GENERAL" to "GENERAL", "PPSSPP" to "PPSSPP", "ACCION" to "ACCIÓN", "PERSONAL" to "PERSONAL").forEach { (key, label) ->
@@ -127,7 +127,7 @@ class MainActivity : Activity() {
                 setOnClickListener { applyProfile(key) }
             }
             profileButtons[key] = profileButton
-            profileRow.addView(profileButton, LinearLayout.LayoutParams(0, 32, 1f))
+            profileRow.addView(profileButton, LinearLayout.LayoutParams(0, 26, 1f))
         }
         root.addView(profileRow)
 
@@ -146,7 +146,7 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         }
-        tuning.addView(sensitivityControl, LinearLayout.LayoutParams(0, 38, 1f))
+        tuning.addView(sensitivityControl, LinearLayout.LayoutParams(0, 28, 1f))
         val deadzoneLabel = TextView(this).apply { text = "Zona muerta"; textSize = 11f; setTextColor(Color.WHITE) }
         tuning.addView(deadzoneLabel)
         deadzoneControl = SeekBar(this).apply {
@@ -161,15 +161,15 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         }
-        tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 38, 1f))
+        tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 28, 1f))
         root.addView(tuning)
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSize = (screenHeightDp * 0.38f).toInt().coerceIn(112, 190)
+        val stickSize = (screenHeightDp * 0.32f).toInt().coerceIn(104, 168)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
             Triple("LT", "LT", 82), Triple("LB", "LB", 68),
-            Triple("SELECT", "BACK", 54), Triple("START", "START", 54),
+            Triple("Ⅱ", "BACK", 54), Triple("☰", "START", 54),
             Triple("RB", "RB", 68), Triple("RT", "RT", 82)
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
@@ -184,12 +184,12 @@ class MainActivity : Activity() {
 
         val leftStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         leftStick.addView(JoystickView("leftX", "leftY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        leftStick.addView(roundControlButton("L3", "LS", 48), LinearLayout.LayoutParams(48, 48))
+        leftStick.addView(roundControlButton("L3", "LS", 38), LinearLayout.LayoutParams(38, 38))
         game.addView(leftStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val rightStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         rightStick.addView(JoystickView("rightX", "rightY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        rightStick.addView(roundControlButton("R3", "RS", 48), LinearLayout.LayoutParams(48, 48))
+        rightStick.addView(roundControlButton("R3", "RS", 38), LinearLayout.LayoutParams(38, 38))
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
@@ -422,9 +422,9 @@ class MainActivity : Activity() {
     }
     private fun dpad(): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        box.addView(controlButton("▲","UP"), LinearLayout.LayoutParams(76,58))
+        box.addView(roundControlButton("▲","UP",62), LinearLayout.LayoutParams(62,62))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(76,62)) }
+        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,62), LinearLayout.LayoutParams(62,62)) }
         box.addView(row); return box
     }
 
