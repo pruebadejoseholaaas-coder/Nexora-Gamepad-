@@ -60,7 +60,7 @@ jobs:
     name: Android layout preview (1200x720)
     needs: android
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -69,6 +69,8 @@ jobs:
           path: android-apk
       - name: Launch app on a 1200x720 Android emulator and capture layout
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: default
