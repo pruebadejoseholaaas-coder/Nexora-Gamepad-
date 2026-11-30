@@ -91,12 +91,13 @@ class MainActivity : Activity() {
         stickSensitivity = preferences.getFloat("profile_${activeProfile}_sensitivity", profileDefaults.first).coerceIn(0.5f, 1.5f)
         stickDeadzone = preferences.getFloat("profile_${activeProfile}_deadzone", profileDefaults.second).coerceIn(0.0f, 0.25f)
         buildInterface()
-        // En la primera apertura, mostrar directamente la configuración para que el usuario
-        // no tenga que buscar el botón de conexión en la pantalla del mando.
-        val setupPrefs = getSharedPreferences("nexora_settings", MODE_PRIVATE)
-        if (!setupPrefs.getBoolean("connection_setup_seen", false)) {
-            setupPrefs.edit().putBoolean("connection_setup_seen", true).apply()
-            window.decorView.post { if (!isFinishing) showConnectionDialog() }
+        // Mostrar la configuración hasta que se complete el primer emparejamiento.
+        // Si el usuario cierra el diálogo o la conexión falla, volverá a aparecer al abrir la app.
+        window.decorView.post {
+            val prefs = getSharedPreferences("nexora_settings", MODE_PRIVATE)
+            if (!prefs.getBoolean("connection_setup_completed", false) && !isFinishing) {
+                showConnectionDialog()
+            }
         }
     }
 
@@ -199,15 +200,6 @@ class MainActivity : Activity() {
         setContentView(root)
         applyProfile(activeProfile)
 
-        // En la primera apertura, mostrar directamente la configuración para que
-        // el usuario no tenga que buscar el acceso de conexión.
-        root.post {
-            val prefs = getSharedPreferences("nexora_settings", MODE_PRIVATE)
-            if (!prefs.getBoolean("connection_setup_seen", false)) {
-                prefs.edit().putBoolean("connection_setup_seen", true).apply()
-                showConnectionDialog()
-            }
-        }
     }
 
     private fun showConnectionDialog() {
@@ -599,6 +591,10 @@ class MainActivity : Activity() {
                             }
                             "hello_ack", "input_ack" -> {
                                 connected = true
+                                if (response.optString("type") == "hello_ack") {
+                                    getSharedPreferences("nexora_settings", MODE_PRIVATE)
+                                        .edit().putBoolean("connection_setup_completed", true).apply()
+                                }
                                 lastResponseAt = System.currentTimeMillis()
                                 val peer = packet.address.hostAddress ?: host
                                 runOnUiThread {
