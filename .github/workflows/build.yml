@@ -74,10 +74,11 @@ jobs:
           cd android
           gradle testDebugUnitTest
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Nexora-Gamepad-Layout-1200x720
           path: android/app/build/reports/nexora-layout-1200x720.png
-          if-no-files-found: error
+          if-no-files-found: warn
 
   windows:
     name: Windows EXE
