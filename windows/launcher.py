@@ -6,6 +6,7 @@ No account, cloud service, or telemetry is used.
 import json
 import os
 import queue
+import re
 import socket
 import subprocess
 import sys
@@ -90,11 +91,18 @@ class NexoraLauncher:
         self.log.insert("end", line + "\n")
         self.log.see("end")
         self.log.configure(state="disabled")
-        if "Código de emparejamiento" in line:
-            code = line.rsplit(":", 1)[-1].strip()
-            if len(code) == 6 and code.isdigit():
+        # Accept the receiver's current and legacy Spanish log formats.
+        if "emparejamiento" in line.lower() and "código" in line.lower():
+            match = re.search(r"(?:^|\\D)(\\d{6})\\s*$", line)
+            if match:
+                code = match.group(1)
                 self.code.set(code)
                 self.copy_button.configure(state="normal")
+                self.status.configure(text="● CÓDIGO LISTO", foreground="#86efac")
+            else:
+                self.code.set("ERROR")
+                self.copy_button.configure(state="disabled")
+                self.status.configure(text="● NO SE PUDO LEER EL CÓDIGO", foreground="#fca5a5")
 
     def copy_code(self):
         code = self.code.get()
@@ -140,6 +148,7 @@ class NexoraLauncher:
         self.start_button.configure(state="disabled")
         self.stop_button.configure(state="normal")
         self.append_log("Iniciando receptor en modo: " + self.mode.get())
+        self.append_log("Esperando el código de seis dígitos del receptor...")
         self.reader_thread = threading.Thread(target=self.read_output, args=(self.process,), daemon=True)
         self.reader_thread.start()
 
