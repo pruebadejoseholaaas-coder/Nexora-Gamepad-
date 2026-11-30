@@ -173,7 +173,9 @@ class MainActivity : Activity() {
             Triple("RB", "RB", 68), Triple("RT", "RT", 82)
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
-            shoulderRow.addView(roundControlButton(label, key, diameter), LinearLayout.LayoutParams(0, diameter, 1f))
+            val slot = LinearLayout(this).apply { gravity = Gravity.CENTER }
+            slot.addView(roundControlButton(label, key, diameter), LinearLayout.LayoutParams(diameter, diameter))
+            shoulderRow.addView(slot, LinearLayout.LayoutParams(0, -2, 1f))
         }
         root.addView(shoulderRow, LinearLayout.LayoutParams(-1, -2))
 
