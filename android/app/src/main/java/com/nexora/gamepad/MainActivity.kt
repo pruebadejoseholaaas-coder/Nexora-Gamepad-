@@ -164,32 +164,39 @@ class MainActivity : Activity() {
         tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 38, 1f))
         root.addView(tuning)
 
-        val shoulders = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("L1","LB",1f), Triple("L2","LT",1f), Triple("ATRÁS","BACK",1f), Triple("INICIO","START",1f), Triple("R2","RT",1f), Triple("R1","RB",1f)).forEach {
-            shoulders.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(0,36,it.third))
+        val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
+        val stickSize = (screenHeightDp * 0.38f).toInt().coerceIn(112, 190)
+        val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
+        val shoulderSpecs = listOf(
+            Triple("LT", "LT", 82), Triple("LB", "LB", 68),
+            Triple("SELECT", "BACK", 54), Triple("START", "START", 54),
+            Triple("RB", "RB", 68), Triple("RT", "RT", 82)
+        )
+        shoulderSpecs.forEach { (label, key, diameter) ->
+            shoulderRow.addView(roundControlButton(label, key, diameter), LinearLayout.LayoutParams(0, diameter, 1f))
         }
-        root.addView(shoulders)
+        root.addView(shoulderRow, LinearLayout.LayoutParams(-1, -2))
 
-        val game = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val stickSize = (resources.displayMetrics.heightPixels * 0.43f).toInt().coerceIn(150, 230)
+        val game = LinearLayout(this).apply { gravity = Gravity.CENTER; clipChildren = false }
         val directionPad = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         directionPad.addView(dpad(), LinearLayout.LayoutParams(stickSize, stickSize))
         game.addView(directionPad, LinearLayout.LayoutParams(0, -1, 1.05f))
 
         val leftStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         leftStick.addView(JoystickView("leftX", "leftY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        leftStick.addView(controlButton("PULSAR L3", "LS"), LinearLayout.LayoutParams(100, 36))
+        leftStick.addView(roundControlButton("L3", "LS", 48), LinearLayout.LayoutParams(48, 48))
         game.addView(leftStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val rightStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         rightStick.addView(JoystickView("rightX", "rightY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        rightStick.addView(controlButton("PULSAR R3", "RS"), LinearLayout.LayoutParams(100, 36))
+        rightStick.addView(roundControlButton("R3", "RS", 48), LinearLayout.LayoutParams(48, 48))
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
-        val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(76,68))
-        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(76,68)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(76,68))
-        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(76,68))
+        val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
+        val faceSize = (stickSize * 0.42f).toInt().coerceIn(52, 76)
+        val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(faceSize,faceSize))
+        val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(faceSize,faceSize))
+        val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(faceSize,faceSize))
         face.addView(row1); face.addView(row2); face.addView(row3)
         game.addView(face, LinearLayout.LayoutParams(0,-1,1f))
         root.addView(game, LinearLayout.LayoutParams(-1,0,1f))
@@ -309,7 +316,7 @@ class MainActivity : Activity() {
     private fun mappedButton(position: String): String = buttonMapping[position] ?: position
 
     private fun faceButton(position: String): Button {
-        val button = controlButton(position, position)
+        val button = roundControlButton(position, position, 64)
         button.text = mappedButton(position)
         faceButtons[position] = button
         return button
@@ -419,6 +426,18 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
         listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(controlButton(it.first,it.second), LinearLayout.LayoutParams(76,62)) }
         box.addView(row); return box
+    }
+
+    private fun roundControlButton(label: String, key: String, diameterDp: Int): Button = controlButton(label, key).apply {
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(Color.rgb(12, 91, 190))
+            setStroke((2 * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.rgb(7, 54, 125))
+        }
+        minWidth = 0
+        minHeight = 0
+        setPadding(0, 0, 0, 0)
+        textSize = if (diameterDp >= 80) 16f else 18f
     }
 
     private fun controlButton(label: String, key: String) = Button(this).apply {
