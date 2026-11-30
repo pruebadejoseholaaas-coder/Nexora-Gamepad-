@@ -110,7 +110,14 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
-        header.addView(status); root.addView(header)
+        header.addView(status)
+        val settingsButton = Button(this).apply {
+            text = "AJUSTES"; textSize = 9f; minHeight = 0
+            setPadding(dp(8), 0, dp(8), 0); setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(105, 0, 8))
+        }
+        header.addView(settingsButton)
+        root.addView(header)
         root.addView(Button(this).apply {
             text = "CONECTAR CON LA PC  •  CONFIGURAR"
             textSize = 11f
@@ -134,7 +141,7 @@ class MainActivity : Activity() {
             profileButtons[key] = profileButton
             profileRow.addView(profileButton, LinearLayout.LayoutParams(0, 24, 1f))
         }
-        root.addView(profileRow, LinearLayout.LayoutParams(-1, 24))
+        
 
         val tuning = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val sensitivityLabel = TextView(this).apply { text = "Sensibilidad"; textSize = 11f; setTextColor(Color.WHITE) }
@@ -167,16 +174,16 @@ class MainActivity : Activity() {
             })
         }
         tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 24, 1f))
-        root.addView(tuning, LinearLayout.LayoutParams(-1, 24))
+        
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSizeDp = (screenHeightDp * 0.38f).toInt().coerceIn(104, 176)
+        val stickSizeDp = (screenHeightDp * 0.43f).toInt().coerceIn(136, 184)
         val stickSize = dp(stickSizeDp)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
-            Triple("LT", "LT", 70), Triple("LB", "LB", 58),
-            Triple("Ⅱ", "BACK", 46), Triple("☰", "START", 46),
-            Triple("RB", "RB", 58), Triple("RT", "RT", 70)
+            Triple("LT", "LT", 76), Triple("LB", "LB", 66),
+            Triple("Ⅱ", "BACK", 52), Triple("☰", "START", 52),
+            Triple("RB", "RB", 66), Triple("RT", "RT", 76)
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
             val slot = LinearLayout(this).apply { gravity = Gravity.CENTER }
@@ -201,7 +208,7 @@ class MainActivity : Activity() {
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
-        val faceSize = dp((stickSizeDp * 0.42f).toInt().coerceIn(52, 76))
+        val faceSize = dp((screenHeightDp * 0.17f).toInt().coerceIn(54, 68))
         val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(faceSize,faceSize))
@@ -215,7 +222,17 @@ class MainActivity : Activity() {
         footer.addView(Button(this).apply { text = "MAPEAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { showButtonMappingEditor() } })
         footer.addView(Button(this).apply { text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { haptics = !haptics; if (!haptics) stopRumble(); getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putBoolean("haptics", haptics).apply(); text = if (haptics) "VIBRACIÓN: ACTIVADA" else "VIBRACIÓN: DESACTIVADA" } })
         footer.addView(Button(this).apply { text = "DESCONECTAR"; textSize = 8f; minHeight = 0; setPadding(3, 0, 3, 0); setOnClickListener { disconnect("Desconectado") } })
-        root.addView(footer, LinearLayout.LayoutParams(-1, 32))
+        root.addView(footer, LinearLayout.LayoutParams(-1, 30))
+        settingsButton.setOnClickListener {
+            val settingsPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(8), dp(16), dp(4))
+            }
+            settingsPanel.addView(profileRow, LinearLayout.LayoutParams(-1, 44))
+            settingsPanel.addView(tuning, LinearLayout.LayoutParams(-1, 48))
+            AlertDialog.Builder(this).setTitle("Perfiles y sensibilidad")
+                .setView(settingsPanel).setPositiveButton("Listo", null).show()
+        }
         setContentView(root)
         applyProfile(activeProfile)
 
@@ -441,8 +458,8 @@ class MainActivity : Activity() {
     private fun roundControlButton(label: String, key: String, diameterDp: Int): Button = controlButton(label, key).apply {
         background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(Color.rgb(12, 91, 190))
-            setStroke((2 * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.rgb(7, 54, 125))
+            setColor(Color.rgb(174, 0, 12))
+            setStroke((3 * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.rgb(105, 0, 8))
         }
         minWidth = 0
         minHeight = 0
@@ -452,7 +469,7 @@ class MainActivity : Activity() {
 
     private fun controlButton(label: String, key: String) = Button(this).apply {
         text = label; textSize = 13f
-        backgroundTintList = ColorStateList.valueOf(Color.rgb(12, 91, 190))
+        backgroundTintList = ColorStateList.valueOf(Color.rgb(174, 0, 12))
         setTextColor(Color.WHITE)
         if (key in mappableButtons) controlButtons[key] = Pair(label, this)
         var activePointerId = -1
@@ -489,9 +506,9 @@ class MainActivity : Activity() {
     }
 
     private inner class JoystickView(private val xName: String, private val yName: String) : View(this@MainActivity) {
-        private val base = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(37,48,67) }
-        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(100,125,155); style = Paint.Style.STROKE; strokeWidth = 5f }
-        private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30,170,220) }
+        private val base = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(151, 0, 10) }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(92, 0, 8); style = Paint.Style.STROKE; strokeWidth = 6f }
+        private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 218, 213) }
         private var nx = 0f; private var ny = 0f
         private var activePointerId = -1
         private fun updateFromPointer(event: MotionEvent, pointerIndex: Int) {
