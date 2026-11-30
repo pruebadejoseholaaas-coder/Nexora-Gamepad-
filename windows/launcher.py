@@ -16,6 +16,14 @@ import tkinter as tk
 from tkinter import ttk
 
 
+def extract_pairing_code(line):
+    """Return a six-digit pairing code from a receiver log line, if present."""
+    if "emparejamiento" not in line.lower() or "código" not in line.lower():
+        return None
+    match = re.search(r"(?:^|\\D)(\\d{6})\\s*$", line)
+    return match.group(1) if match else None
+
+
 class NexoraLauncher:
     def __init__(self, root):
         self.root = root
@@ -93,9 +101,8 @@ class NexoraLauncher:
         self.log.configure(state="disabled")
         # Accept the receiver's current and legacy Spanish log formats.
         if "emparejamiento" in line.lower() and "código" in line.lower():
-            match = re.search(r"(?:^|\D)(\d{6})\s*$", line)
-            if match:
-                code = match.group(1)
+            code = extract_pairing_code(line)
+            if code:
                 self.code.set(code)
                 self.copy_button.configure(state="normal")
                 self.status.configure(text="● CÓDIGO LISTO", foreground="#86efac")
