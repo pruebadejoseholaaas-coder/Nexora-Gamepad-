@@ -106,7 +106,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildInterface() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(30, 27, 27)) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(7, 21, 46)) }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
@@ -114,14 +114,14 @@ class MainActivity : Activity() {
         val headerConnectButton = Button(this).apply {
             text = "CONECTAR"; textSize = 9f; minHeight = 0
             setPadding(dp(7), 0, dp(7), 0); setTextColor(Color.WHITE)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(174, 0, 12))
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(25, 113, 194))
             setOnClickListener { showConnectionDialog() }
         }
         header.addView(headerConnectButton)
         val settingsButton = Button(this).apply {
             text = "AJUSTES"; textSize = 9f; minHeight = 0
             setPadding(dp(8), 0, dp(8), 0); setTextColor(Color.WHITE)
-            backgroundTintList = ColorStateList.valueOf(Color.rgb(105, 0, 8))
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(17, 59, 105))
         }
         header.addView(settingsButton)
         root.addView(header)
