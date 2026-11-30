@@ -824,9 +824,27 @@ class MainActivity : Activity() {
         try { hostAddress?.let { address -> targetSocket?.takeIf { !it.isClosed }?.send(DatagramPacket(bytes,bytes.size,address,port)) } } catch (_: Exception) { }
     }
     private fun disconnect(message: String?) {
-        running=false; connected=false; rejectedByServer=false; stopRumble(); sender?.shutdownNow(); sender=null; socket?.close(); socket=null
-        synchronized(lock) { pressed.clear(); axes.keys.forEach { axes[it]=0.0 } }
-        if (message!=null && ::status.isInitialized) { status.text="● "+message; status.setTextColor(Color.rgb(255,190,90)); if (::connectButton.isInitialized) connectButton.text="CONECTAR" }
+        val activeSocket = socket
+        running = false
+        sender?.shutdownNow()
+        sender = null
+        synchronized(lock) {
+            pressed.clear()
+            axes.keys.forEach { axes[it] = 0.0 }
+        }
+        // Send one final neutral state before closing UDP so Windows releases
+        // every held button/axis immediately instead of waiting for timeout.
+        if (activeSocket != null && !activeSocket.isClosed && connected) sendState(activeSocket)
+        connected = false
+        rejectedByServer = false
+        stopRumble()
+        activeSocket?.close()
+        socket = null
+        if (message != null && ::status.isInitialized) {
+            status.text = "● " + message
+            status.setTextColor(Color.rgb(255, 190, 90))
+            if (::connectButton.isInitialized) connectButton.text = "CONECTAR"
+        }
     }
     @Suppress("DEPRECATION")
     private fun vibrateRumble(durationMs: Long, strength: Double) {
@@ -858,5 +876,15 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT>=26) vibrator.vibrate(VibrationEffect.createOneShot(18,65)) else vibrator.vibrate(18)
         } catch (_: Exception) { }
     }
-    override fun onDestroy() { disconnect(null); super.onDestroy() }
+    override fun onStop() {
+        // If Android sends the app to the background, release all controls and
+        // close the session. The user can reconnect from the visible button.
+        if (!isChangingConfigurations && !isFinishing) disconnect("PAUSADO")
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        disconnect(null)
+        super.onDestroy()
+    }
 }
