@@ -59,6 +59,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var ipField: EditText
     private lateinit var codeField: EditText
+    private lateinit var connectionMessage: TextView
     private lateinit var connectButton: Button
     private var connectionDialog: AlertDialog? = null
     private var haptics = true
@@ -215,6 +216,13 @@ class MainActivity : Activity() {
             textSize = 14f
             setTextColor(Color.DKGRAY)
         })
+        connectionMessage = TextView(this).apply {
+            text = "Introduce la IP y el código que aparecen en Windows."
+            textSize = 12f
+            setTextColor(Color.rgb(35, 100, 170))
+            setPadding(0, 8, 0, 8)
+        }
+        panel.addView(connectionMessage)
         ipField = EditText(this).apply {
             setSingleLine(true); setText(host); hint = "Dirección IPv4 de la PC (ej. 192.168.1.10)"
             inputType = android.text.InputType.TYPE_CLASS_TEXT
@@ -543,15 +551,21 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showConnectionError(message: String) {
+        status.text = message
+        status.setTextColor(Color.rgb(255, 170, 90))
+        if (::connectionMessage.isInitialized) connectionMessage.text = message
+    }
+
     private fun connectToPc(): Boolean {
         val candidate=ipField.text.toString().trim()
         val resolvedAddress = parseIpv4(candidate)
-        if (resolvedAddress == null) { status.text="● INTRODUCE UNA IPv4 VÁLIDA"; connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
+        if (resolvedAddress == null) { showConnectionError("● INTRODUCE UNA IPv4 VÁLIDA"); connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
         val enteredCode = codeField.text.toString().trim()
-        if (!enteredCode.matches(Regex("\\d{6}"))) { status.text="● INTRODUCE EL CÓDIGO DE 6 DÍGITOS"; connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
+        if (!enteredCode.matches(Regex("\\d{6}"))) { showConnectionError("● INTRODUCE EL CÓDIGO DE 6 DÍGITOS"); connectButton.isEnabled = true; connectButton.text = "CONECTAR"; return false }
         val selectedNetwork = try { findSelectedNetwork() } catch (_: Exception) { null }
         if (selectedNetwork == null && transport == "WIFI") {
-            status.text = "● CONÉCTATE A UNA RED WI-FI"
+            showConnectionError("● CONÉCTATE A UNA RED WI-FI")
             connectButton.isEnabled = true
             connectButton.text = "REINTENTAR"
             return false
@@ -576,7 +590,7 @@ class MainActivity : Activity() {
             }
         } catch (_: Exception) {
             running = false
-            status.text = "● NO SE PUDO ABRIR LA CONEXIÓN"
+            showConnectionError("● NO SE PUDO ABRIR LA CONEXIÓN")
             connectButton.isEnabled = true
             connectButton.text = "REINTENTAR"
             return false
@@ -595,7 +609,7 @@ class MainActivity : Activity() {
                                 rejectedByServer = true
                                 connected = false
                                 runOnUiThread {
-                                    status.text = "● LÍMITE DE TELÉFONOS ALCANZADO"
+                                    showConnectionError("● LÍMITE DE TELÉFONOS ALCANZADO")
                                     status.setTextColor(Color.rgb(255, 150, 90))
                                     connectButton.isEnabled = true
                                     connectButton.text = "REINTENTAR"
@@ -656,7 +670,7 @@ class MainActivity : Activity() {
                         connectionWarningShown = true
                         runOnUiThread {
                             if (!isFinishing) {
-                                status.text = "● SIN RESPUESTA: REVISA IP, CÓDIGO Y RED"
+                                showConnectionError("● SIN RESPUESTA: REVISA IP, CÓDIGO Y RED")
                                 status.setTextColor(Color.rgb(255, 170, 90))
                                 if (::connectButton.isInitialized) {
                                     connectButton.isEnabled = true
