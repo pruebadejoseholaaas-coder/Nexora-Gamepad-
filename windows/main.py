@@ -276,6 +276,40 @@ def requested_mode_from_args(arguments):
     return None
 
 
+def select_input_backend(requested_mode, gamepad_available=None, gamepad_factory=None):
+    """Choose XInput, keyboard fallback, or diagnostic mode and explain failures."""
+    available = GAMEPAD_AVAILABLE if gamepad_available is None else bool(gamepad_available)
+    factory = gamepad_factory
+    if factory is None and available and vg is not None:
+        factory = vg.VX360Gamepad
+
+    if requested_mode == "keyboard":
+        return None, True, ["Modo teclado seleccionado desde la interfaz."]
+    if requested_mode == "diagnostic":
+        return None, False, ["Modo diagnóstico seleccionado desde la interfaz."]
+
+    if not available or factory is None:
+        return None, True, [
+            "No está disponible la biblioteca necesaria para crear el mando XInput.",
+            "Se activará automáticamente el modo teclado para que puedas seguir usando Nexora.",
+            "Para PPSSPP, deja el juego en primer plano y configura las teclas de windows/PPSSPP.md.",
+        ]
+
+    try:
+        return factory(), False, ["Mando virtual XInput preparado."]
+    except Exception as exc:
+        return None, True, [
+            "No se pudo crear el mando virtual XInput.",
+            "Puede faltar ViGEmBus o el controlador puede no estar funcionando.",
+            "ViGEmBus está retirado y archivado; Nexora no lo instala automáticamente.",
+            "Información oficial: https://github.com/nefarius/ViGEmBus/releases",
+            "Si decides instalarlo, pide ayuda a un adulto y usa únicamente la página oficial. Reinicia Windows y vuelve a probar Automático.",
+            "Detalle técnico: " + str(exc),
+            "Mientras tanto, el modo teclado queda ACTIVADO automáticamente.",
+            "Para PPSSPP, deja el juego en primer plano y configura las teclas de windows/PPSSPP.md.",
+        ]
+
+
 def main():
     requested_mode = requested_mode_from_args(sys.argv)
     shutdown_event = threading.Event()
@@ -290,37 +324,13 @@ def main():
                 shutdown_event.set()
         threading.Thread(target=watch_shutdown_stdin, name="Nexora-Shutdown", daemon=True).start()
 
-    pad = None
-    keyboard_mode = False
-    if GAMEPAD_AVAILABLE and requested_mode not in ("keyboard", "diagnostic"):
-        try:
-            pad = vg.VX360Gamepad()
-            print("Mando virtual XInput preparado.")
-        except Exception as exc:
-            print("No se pudo iniciar el mando virtual.")
-            print("Revisa que exista un controlador virtual compatible.")
-            print("Detalle:", exc)
-    elif requested_mode == "keyboard":
-        print("Modo teclado seleccionado desde la interfaz.")
-    elif requested_mode == "diagnostic":
-        print("Modo diagnóstico seleccionado desde la interfaz.")
-    elif not GAMEPAD_AVAILABLE:
-        print("Biblioteca vgamepad no disponible.")
-    if pad is None:
-        if requested_mode == "keyboard":
-            keyboard_mode = True
-        elif requested_mode in ("auto", "diagnostic"):
-            keyboard_mode = False
-        else:
-            try:
-                answer = input("¿Activar modo teclado para PPSSPP? [s/N]: ").strip().lower()
-                keyboard_mode = answer in ("s", "si", "sí", "y", "yes")
-            except EOFError:
-                keyboard_mode = False
-        if keyboard_mode:
-            print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.")
-        else:
-            print("Modo diagnóstico: no se enviarán controles al PC.")
+    pad, keyboard_mode, backend_messages = select_input_backend(requested_mode)
+    for message in backend_messages:
+        print(message)
+    if pad is None and not keyboard_mode:
+        print("Modo diagnóstico: no se enviarán controles al PC.")
+    elif keyboard_mode:
+        print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.")
 
     pairing_code = f"{secrets.randbelow(1000000):06d}"
     paired_clients = set()
