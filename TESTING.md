@@ -117,7 +117,7 @@ La disponibilidad de estos tipos de anclaje depende del teléfono, Windows y sus
 
 ## 10. Captura visual y alcance de las pruebas
 
-La imagen `Nexora-Gamepad-Layout-1200x720` se genera con Robolectric en la JVM a 1200 × 720 píxeles y 240 dpi. Representa la interfaz Android dibujada por el entorno de pruebas; no equivale a una captura de un teléfono físico. Revisa la imagen y confirma también la distribución en tu teléfono.
+La imagen `Nexora-Gamepad-Layout-1200x720` se captura ejecutando la aplicación en un emulador Android configurado a 1200 × 720 píxeles y 240 dpi. Es una captura real del emulador, pero no equivale a una prueba en un teléfono físico. Revisa la imagen y confirma también la distribución en tu teléfono.
 
 ## 11. Qué falta comprobar físicamente
 
