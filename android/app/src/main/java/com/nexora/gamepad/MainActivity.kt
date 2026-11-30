@@ -76,6 +76,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         window.decorView.systemUiVisibility = 5894 or 1024 or 512 or 4096
         val preferences = getSharedPreferences("nexora_settings", MODE_PRIVATE)
         host = preferences.getString("pc_ip", host) ?: host
@@ -93,46 +94,18 @@ class MainActivity : Activity() {
     }
 
     private fun buildInterface() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(8, 4, 8, 4); setBackgroundColor(Color.rgb(12, 16, 25)) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(7, 15, 31)) }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 17f; setTextColor(Color.WHITE) }, LinearLayout.LayoutParams(0, 34, 1f))
+        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 18f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 38, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
         header.addView(status); root.addView(header)
-
-        val connection = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        ipField = EditText(this).apply { setSingleLine(true); setText(host); hint = "IP local de tu PC"; textSize = 14f; setTextColor(Color.WHITE); setHintTextColor(Color.LTGRAY) }
-        connection.addView(ipField, LinearLayout.LayoutParams(0, 28, 1f))
-        connectButton = Button(this).apply { text = "CONECTAR"; setOnClickListener { connectToPc() } }
-        connection.addView(connectButton); root.addView(connection)
-        codeField = EditText(this).apply {
-            setSingleLine(true)
-            hint = "Código de emparejamiento de Windows (6 dígitos)"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            textSize = 13f
+        root.addView(Button(this).apply {
+            text = "CONECTAR CON LA PC  •  CONFIGURAR"
+            textSize = 12f
+            backgroundTintList = ColorStateList.valueOf(Color.rgb(20, 105, 210))
             setTextColor(Color.WHITE)
-            setHintTextColor(Color.LTGRAY)
-        }
-        root.addView(codeField, LinearLayout.LayoutParams(-1, 36))
-        root.addView(TextView(this).apply { text = "Elige la red que usarán el teléfono y el PC (UDP)"; textSize = 10f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER })
-        val transportRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val transportOptions = listOf("WIFI" to "WI-FI", "USB" to "USB", "BLUETOOTH" to "BLUETOOTH")
-        transportOptions.forEach { (key, label) ->
-            val option = Button(this).apply {
-                text = label
-                textSize = 10f
-                setOnClickListener {
-                    transport = key
-                    getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putString("transport", transport).apply()
-                    updateTransportHelp()
-                }
-            }
-            transportButtons[key] = option
-            transportRow.addView(option, LinearLayout.LayoutParams(0, 34, 1f))
-        }
-        root.addView(transportRow)
-        transportHelp = TextView(this).apply { textSize = 9f; setTextColor(Color.rgb(150,190,220)); gravity = Gravity.CENTER }
-        root.addView(transportHelp, LinearLayout.LayoutParams(-1, 28))
-        updateTransportHelp()
+            setOnClickListener { showConnectionDialog() }
+        }, LinearLayout.LayoutParams(-1, 42))
 
         val profileRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         listOf("GENERAL" to "GENERAL", "PPSSPP" to "PPSSPP", "ACCION" to "ACCIÓN", "PERSONAL" to "PERSONAL").forEach { (key, label) ->
@@ -186,17 +159,20 @@ class MainActivity : Activity() {
         root.addView(shoulders)
 
         val game = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        val stickSize = (resources.displayMetrics.heightPixels * 0.36f).toInt().coerceIn(108,150)
-        left.addView(JoystickView("leftX","leftY"), LinearLayout.LayoutParams(stickSize,stickSize))
-        left.addView(dpad(), LinearLayout.LayoutParams(stickSize,92))
-        game.addView(left, LinearLayout.LayoutParams(0,-1,1f))
+        val stickSize = (resources.displayMetrics.heightPixels * 0.43f).toInt().coerceIn(150, 230)
+        val directionPad = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        directionPad.addView(dpad(), LinearLayout.LayoutParams(stickSize, stickSize))
+        game.addView(directionPad, LinearLayout.LayoutParams(0, -1, 1.05f))
 
-        val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        center.addView(controlButton("L3","LS"), LinearLayout.LayoutParams(64,34))
-        center.addView(JoystickView("rightX","rightY"), LinearLayout.LayoutParams((stickSize * 0.78f).toInt(),(stickSize * 0.78f).toInt()))
-        center.addView(controlButton("R3","RS"), LinearLayout.LayoutParams(70,44))
-        game.addView(center, LinearLayout.LayoutParams(0,-1,1f))
+        val leftStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        leftStick.addView(JoystickView("leftX", "leftY"), LinearLayout.LayoutParams(stickSize, stickSize))
+        leftStick.addView(controlButton("PULSAR L3", "LS"), LinearLayout.LayoutParams(100, 36))
+        game.addView(leftStick, LinearLayout.LayoutParams(0, -1, 1.1f))
+
+        val rightStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        rightStick.addView(JoystickView("rightX", "rightY"), LinearLayout.LayoutParams(stickSize, stickSize))
+        rightStick.addView(controlButton("PULSAR R3", "RS"), LinearLayout.LayoutParams(100, 36))
+        game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(54,48))
@@ -215,6 +191,64 @@ class MainActivity : Activity() {
         root.addView(footer)
         setContentView(root)
         applyProfile(activeProfile)
+    }
+
+    private fun showConnectionDialog() {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 8, 22, 4)
+        }
+        panel.addView(TextView(this).apply {
+            text = "1. Abre Nexora Gamepad en Windows y pulsa «Iniciar receptor».\\n2. Windows mostrará la dirección IPv4 y generará el código.\\n3. Escribe aquí esos datos y pulsa «Conectar»."
+            textSize = 14f
+            setTextColor(Color.DKGRAY)
+        })
+        ipField = EditText(this).apply {
+            setSingleLine(true); setText(host); hint = "Dirección IPv4 de la PC (ej. 192.168.1.10)"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
+        panel.addView(ipField, LinearLayout.LayoutParams(-1, 52))
+        codeField = EditText(this).apply {
+            setSingleLine(true); hint = "Código que aparece en Windows (6 números)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        panel.addView(codeField, LinearLayout.LayoutParams(-1, 52))
+        panel.addView(TextView(this).apply {
+            text = "TIPO DE CONEXIÓN"
+            textSize = 12f; setTextColor(Color.DKGRAY)
+        })
+        val transportRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        val transportOptions = listOf("WIFI" to "WI-FI", "USB" to "USB", "BLUETOOTH" to "BLUETOOTH")
+        transportOptions.forEach { (key, label) ->
+            val option = Button(this).apply {
+                text = label; textSize = 10f
+                setOnClickListener {
+                    transport = key
+                    getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putString("transport", transport).apply()
+                    updateTransportHelp()
+                }
+            }
+            transportButtons[key] = option
+            transportRow.addView(option, LinearLayout.LayoutParams(0, 42, 1f))
+        }
+        panel.addView(transportRow)
+        transportHelp = TextView(this).apply { textSize = 11f; setTextColor(Color.DKGRAY); gravity = Gravity.CENTER }
+        panel.addView(transportHelp, LinearLayout.LayoutParams(-1, 58))
+        updateTransportHelp()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Conectar teléfono con PC")
+            .setView(ScrollView(this).apply { addView(panel) })
+            .setNegativeButton("Cerrar", null)
+            .setPositiveButton("Conectar", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                connectToPc()
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.white)
     }
 
     private fun profileValues(profile: String): Pair<Float, Float> = when (profile) {
@@ -305,7 +339,7 @@ class MainActivity : Activity() {
         choices.forEach { position ->
             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(TextView(this).apply {
-                text = "Control $position"
+                text = "Botón $position"
                 setTextColor(Color.BLACK)
                 textSize = 15f
             }, LinearLayout.LayoutParams(0, 48, 1f))
@@ -318,8 +352,8 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this).apply { addView(panel) }
         AlertDialog.Builder(this)
-            .setTitle("Asignación de controles")
-            .setMessage("Personaliza botones, cruceta y pulsaciones de los sticks. Se guarda en el perfil actual.")
+            .setTitle("Personalizar controles")
+            .setMessage("Cambia la función de los botones, la cruceta y las pulsaciones de los sticks. Se guarda en el perfil actual.")
             .setView(scroll)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Guardar") { _, _ ->
@@ -341,9 +375,9 @@ class MainActivity : Activity() {
     private fun updateTransportHelp() {
         if (!::transportHelp.isInitialized) return
         transportHelp.text = when (transport) {
-            "USB" -> "USB: conecta el cable, activa Anclaje USB y usa en el PC la IPv4 del adaptador USB."
-            "BLUETOOTH" -> "Bluetooth: empareja ambos equipos, activa Anclaje Bluetooth/PAN y usa la IPv4 del adaptador Bluetooth en el PC."
-            else -> "Wi-Fi: conecta ambos equipos a la misma red local y usa la IPv4 del PC."
+            "USB" -> "USB: conecta el cable, activa «Anclaje USB» y usa la IPv4 del adaptador USB que aparece en Windows."
+            "BLUETOOTH" -> "Bluetooth: empareja los equipos, activa «Anclaje Bluetooth» y conecta Windows a la red PAN."
+            else -> "Wi-Fi: conecta el teléfono y la PC a la misma red. Es la opción recomendada para empezar."
         }
         transportButtons.forEach { (key, button) ->
             val selected = key == transport
@@ -364,6 +398,8 @@ class MainActivity : Activity() {
 
     private fun controlButton(label: String, key: String) = Button(this).apply {
         text = label; textSize = 13f
+        backgroundTintList = ColorStateList.valueOf(Color.rgb(12, 91, 190))
+        setTextColor(Color.WHITE)
         if (key in mappableButtons) controlButtons[key] = Pair(label, this)
         var activePointerId = -1
         fun setPressedState(isPressed: Boolean) {
