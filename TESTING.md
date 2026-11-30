@@ -31,8 +31,8 @@ El modo Teclado no instala controladores y envía teclas a la ventana que esté 
 5. Pulsa **Conectar** y espera el estado **CONECTADO**. Si cierras el diálogo o la conexión falla, puedes abrirlo con **CONECTAR CON LA PC • CONFIGURAR**; volverá a aparecer automáticamente al abrir la app mientras no se haya completado el primer emparejamiento.
 
 **Importante:** el código no se genera en Android. Lo genera Windows al iniciar la conexión. Android solo introduce ese código para emparejarse.
-7. Abre PPSSPP en Windows y déjalo en primer plano.
-8. Configura las teclas de PPSSPP según la tabla de [windows/PPSSPP.md](windows/PPSSPP.md).
+6. Abre PPSSPP en Windows y déjalo en primer plano.
+7. Configura las teclas de PPSSPP según la tabla de [windows/PPSSPP.md](windows/PPSSPP.md).
 
 Prueba primero A/B/X/Y, cruceta, L1/R1, Start/Select y después los sticks y gatillos. Mantén PPSSPP en primer plano durante el modo Teclado.
 
