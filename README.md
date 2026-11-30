@@ -33,7 +33,7 @@ Nexora convierte uno o varios teléfonos Android en un mando táctil compartido 
 - Los teléfonos usados por las pruebas son clientes UDP simulados; no son móviles reales.
 - La prueba de humo no demuestra que un juego de Windows reconozca el mando virtual.
 - La vibración se prueba a nivel de lógica/protocolo, no con un teléfono y un juego reales.
-- La captura visual se genera con Robolectric en la JVM a 1200 × 720. Es una representación de la interfaz Android, no una prueba de un teléfono real; hay que revisar la imagen y después comprobar la distribución en el móvil.
+- La captura visual se obtiene ejecutando la app en un emulador Android a 1200 × 720 y 240 dpi. Es una prueba de emulador, no de un teléfono real; después hay que confirmar la distribución en el móvil.
 
 ### Pendiente de probar en equipos reales
 - Instalar el APK en un teléfono y comprobar que todos los controles caben, se ven y responden sin superponerse.
