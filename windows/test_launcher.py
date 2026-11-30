@@ -1,9 +1,12 @@
 import unittest
 
-from launcher import extract_pairing_code
+from launcher import DEFAULT_INPUT_MODE, extract_pairing_code
 
 
 class PairingCodeParsingTests(unittest.TestCase):
+    def test_keyboard_is_the_default_mode(self):
+        self.assertEqual(DEFAULT_INPUT_MODE, 'keyboard')
+
     def test_extracts_current_receiver_message(self):
         self.assertEqual(
             extract_pairing_code("Código de emparejamiento (introdúcelo en Android): 004219"),
