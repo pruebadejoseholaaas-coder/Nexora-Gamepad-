@@ -144,19 +144,20 @@ def parse_input(data):
     axes = data.get("axes", {})
     if not isinstance(buttons_data, list) or not isinstance(axes, dict):
         return None
-    # Reject unreasonable structures before doing any further processing.
+    # Reject unreasonable or unknown fields instead of silently accepting malformed input.
     if len(buttons_data) > 32 or len(axes) > 16:
         return None
-    buttons = {name for name in buttons_data if isinstance(name, str) and name in BUTTONS}
+    if any(not isinstance(name, str) or name not in BUTTONS for name in buttons_data):
+        return None
     allowed_axes = {"leftX", "leftY", "rightX", "rightY", "leftTrigger", "rightTrigger"}
+    if any(name not in allowed_axes for name in axes):
+        return None
+    buttons = set(buttons_data)
     normalized_axes = {}
     for name, value in axes.items():
-        if name not in allowed_axes:
-            continue
-        try:
-            number = float(value)
-        except (TypeError, ValueError):
-            number = 0.0
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        number = float(value)
         if not math.isfinite(number):
             number = 0.0
         low = 0.0 if "Trigger" in name else -1.0
@@ -300,12 +301,11 @@ def select_input_backend(requested_mode, gamepad_available=None, gamepad_factory
     except Exception as exc:
         return None, True, [
             "No se pudo crear el mando virtual XInput.",
-            "Puede faltar ViGEmBus o el controlador puede no estar funcionando.",
-            "ViGEmBus está retirado y archivado; Nexora no lo instala automáticamente.",
-            "Información oficial: https://github.com/nefarius/ViGEmBus/releases",
-            "Si decides instalarlo, pide ayuda a un adulto y usa únicamente la página oficial. Reinicia Windows y vuelve a probar Automático.",
+            "Puede faltar un controlador virtual compatible o no estar funcionando.",
+            "ViGEmBus está retirado y archivado. Nexora no recomienda instalarlo ni lo instala automáticamente.",
+            "No necesitas instalar un controlador para usar el modo teclado.",
             "Detalle técnico: " + str(exc),
-            "Mientras tanto, el modo teclado queda ACTIVADO automáticamente.",
+            "El modo teclado queda ACTIVADO automáticamente.",
             "Para PPSSPP, deja el juego en primer plano y configura las teclas de windows/PPSSPP.md.",
         ]
 
