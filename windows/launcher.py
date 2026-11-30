@@ -257,8 +257,9 @@ def packaged_self_test(receiver):
     listening = False
     pairing_code = None
     deadline = time.monotonic() + 12
-    client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    client.settimeout(2)
+    clients = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(5)]
+    for client_socket in clients:
+        client_socket.settimeout(2)
     try:
         while time.monotonic() < deadline:
             try:
@@ -280,28 +281,39 @@ def packaged_self_test(receiver):
             raise SystemExit("El receptor no inició el servidor UDP o no generó el código de emparejamiento.")
 
         endpoint = ("127.0.0.1", 26760)
-        hello = {"type": "hello", "version": 1, "code": pairing_code}
-        client.sendto(json.dumps(hello).encode("utf-8"), endpoint)
-        response, _ = client.recvfrom(4096)
-        hello_ack = json.loads(response.decode("utf-8"))
-        if hello_ack.get("type") != "hello_ack":
-            raise SystemExit("El receptor no confirmó el emparejamiento UDP.")
+        for index, client_socket in enumerate(clients[:4], start=1):
+            hello = {"type": "hello", "version": 1, "code": pairing_code}
+            client_socket.sendto(json.dumps(hello).encode("utf-8"), endpoint)
+            response, _ = client_socket.recvfrom(4096)
+            hello_ack = json.loads(response.decode("utf-8"))
+            if hello_ack.get("type") != "hello_ack":
+                raise SystemExit("El receptor no confirmó el emparejamiento del teléfono " + str(index) + ".")
 
-        state = {
-            "type": "input",
-            "version": 1,
-            "code": pairing_code,
-            "buttons": ["A"],
-            "axes": {"leftX": 0.25, "leftY": -0.5},
-        }
-        client.sendto(json.dumps(state).encode("utf-8"), endpoint)
-        response, _ = client.recvfrom(4096)
-        input_ack = json.loads(response.decode("utf-8"))
-        if input_ack.get("type") != "input_ack":
-            raise SystemExit("El receptor no confirmó el paquete de controles.")
+        # El quinto dispositivo debe recibir una respuesta explícita de límite alcanzado.
+        fifth_hello = {"type": "hello", "version": 1, "code": pairing_code}
+        clients[4].sendto(json.dumps(fifth_hello).encode("utf-8"), endpoint)
+        response, _ = clients[4].recvfrom(4096)
+        busy = json.loads(response.decode("utf-8"))
+        if busy.get("type") != "busy":
+            raise SystemExit("El receptor no rechazó correctamente el quinto teléfono.")
+
+        # Confirma que los cuatro teléfonos emparejados pueden enviar controles.
+        for index, client_socket in enumerate(clients[:4], start=1):
+            state = {
+                "type": "input",
+                "version": 1,
+                "code": pairing_code,
+                "buttons": ["A", "B", "X", "Y"][index - 1:index],
+                "axes": {"leftX": index / 4, "leftY": -0.5},
+            }
+            client_socket.sendto(json.dumps(state).encode("utf-8"), endpoint)
+            response, _ = client_socket.recvfrom(4096)
+            input_ack = json.loads(response.decode("utf-8"))
+            if input_ack.get("type") != "input_ack":
+                raise SystemExit("El receptor no confirmó los controles del teléfono " + str(index) + ".")
 
         if process.stdin is not None:
-            process.stdin.write("quit\n")
+            process.stdin.write("quit\\n")
             process.stdin.flush()
             process.stdin.close()
         try:
@@ -313,7 +325,8 @@ def packaged_self_test(receiver):
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         raise SystemExit("Falló la prueba de comunicación UDP: " + str(exc))
     finally:
-        client.close()
+        for client_socket in clients:
+            client_socket.close()
         if process.poll() is None:
             process.kill()
             process.wait()
