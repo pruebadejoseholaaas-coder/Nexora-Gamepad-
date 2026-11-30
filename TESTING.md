@@ -29,7 +29,7 @@ Todavía no damos por comprobado que todos los controles quepan en cada modelo d
 
 1. En la PC, abre la carpeta donde extrajiste el ZIP de Windows.
 2. Ejecuta **NexoraGamepad.exe**.
-3. En la ventana, elige **Teclado (recomendado para PPSSPP)** para la primera prueba.
+3. Deja seleccionado **Teclado (recomendado; no necesita controlador virtual)**. Es la opción predeterminada.
 4. Pulsa **Iniciar conexión**.
 5. Si Windows pregunta por el Firewall, permite el acceso solo en redes privadas y de confianza.
 6. Espera a que aparezcan un código de seis cifras y varias direcciones IP.
@@ -83,15 +83,15 @@ Al desconectar, Nexora debe liberar las teclas y controles que estaban pulsados.
 - **Windows pregunta por Firewall:** permite Nexora solo en una red privada y de confianza.
 - **El teléfono conecta, pero el juego no responde:** asegúrate de que PPSSPP esté en primer plano y que sus teclas estén configuradas como indica la guía.
 - **Los controles se quedan pulsados:** desconecta el teléfono y detén el receptor. Si vuelve a ocurrir, anota qué botón estabas usando y el mensaje que aparece.
-- **El mando no aparece en un juego que necesita XInput:** prueba primero el modo teclado. El modo Automático necesita un controlador virtual compatible. Si no lo encuentra, Nexora muestra un aviso y activa el teclado automáticamente.
+- **El mando no aparece en un juego que necesita XInput:** prueba primero el modo teclado. El modo Automático es experimental y necesita un controlador virtual compatible. No instales ViGEmBus por recomendación de esta guía. Si no se puede crear XInput, Nexora muestra un aviso y activa el teclado automáticamente.
 
-## 8. Sobre XInput y ViGEmBus
+## 8. Sobre XInput
 
-Nexora utiliza la biblioteca `vgamepad` para intentar crear un mando Xbox 360 virtual. Para ello necesita que Windows tenga un controlador virtual compatible.
+El modo **Teclado** es el recomendado y viene seleccionado al abrir el programa. Funciona sin controladores virtuales y es adecuado para PPSSPP si configuras las teclas.
 
-ViGEmBus fue retirado y su repositorio oficial está archivado desde 2023. Nexora no lo instala por su cuenta. No instales controladores antiguos sin revisar sus riesgos y pedir ayuda a una persona adulta de confianza. Si el controlador falta o no funciona, el modo Automático debe mostrar un aviso y seguir en modo teclado. La detección del fallo se prueba automáticamente con un error simulado; aún falta comprobar el funcionamiento real de XInput en una PC física.
+XInput es experimental. ViGEmBus, que usa el backend actual de forma tradicional, fue retirado y su repositorio está archivado desde 2023. Nexora no lo instala ni recomienda instalarlo. HIDMaestro y VIIPER se investigaron, pero requieren integrar y validar otros componentes de controlador; todavía no forman parte de Nexora.
 
-Información del proyecto original: https://github.com/nefarius/ViGEmBus/releases
+Si eliges **Automático** y no puede crear el mando virtual, Nexora debe mostrar un aviso y activar el teclado. Esta respuesta se prueba automáticamente simulando que el controlador falta. XInput real todavía no se ha probado en una PC física.
 
 ## 9. Pruebas USB y Bluetooth (después de Wi-Fi)
 
@@ -115,7 +115,11 @@ Estas opciones no son USB HID ni Bluetooth HID. Son conexiones de red compartida
 
 La disponibilidad de estos tipos de anclaje depende del teléfono, Windows y sus adaptadores. Si no aparecen, deja esa prueba pendiente y continúa usando Wi-Fi.
 
-## 10. Qué falta comprobar físicamente
+## 10. Captura visual y alcance de las pruebas
+
+La imagen `Nexora-Gamepad-Layout-1200x720` se genera con Robolectric en la JVM a 1200 × 720 píxeles y 240 dpi. Representa la interfaz Android dibujada por el entorno de pruebas; no equivale a una captura de un teléfono físico. Revisa la imagen y confirma también la distribución en tu teléfono.
+
+## 11. Qué falta comprobar físicamente
 
 - Que la interfaz completa se vea en el teléfono sin botones cortados ni superpuestos.
 - Que todos los botones, cruceta, sticks y gatillos respondan bien en el teléfono real.
