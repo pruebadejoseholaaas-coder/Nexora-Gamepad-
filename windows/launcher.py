@@ -16,6 +16,9 @@ import tkinter as tk
 from tkinter import ttk
 
 
+DEFAULT_INPUT_MODE = "keyboard"
+
+
 def extract_pairing_code(line):
     """Return a six-digit pairing code from a receiver log line, if present."""
     if "emparejamiento" not in line.lower() or "código" not in line.lower():
@@ -55,9 +58,9 @@ class NexoraLauncher:
 
         mode_frame = ttk.LabelFrame(outer, text="Modo de control", padding=10)
         mode_frame.pack(fill="x")
-        self.mode = tk.StringVar(value="auto")
-        ttk.Radiobutton(mode_frame, text="Automático (mando virtual si está disponible)", variable=self.mode, value="auto").pack(anchor="w")
-        ttk.Radiobutton(mode_frame, text="Teclado (recomendado para PPSSPP)", variable=self.mode, value="keyboard").pack(anchor="w")
+        self.mode = tk.StringVar(value=DEFAULT_INPUT_MODE)
+        ttk.Radiobutton(mode_frame, text="Automático (XInput experimental; requiere controlador virtual)", variable=self.mode, value="auto").pack(anchor="w")
+        ttk.Radiobutton(mode_frame, text="Teclado (recomendado; no necesita controlador virtual)", variable=self.mode, value="keyboard").pack(anchor="w")
         ttk.Radiobutton(mode_frame, text="Diagnóstico (solo comprobar la conexión)", variable=self.mode, value="diagnostic").pack(anchor="w")
 
         actions = ttk.Frame(outer)
