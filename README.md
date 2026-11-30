@@ -13,8 +13,8 @@ Nexora convierte uno o varios teléfonos Android en un mando táctil compartido 
 - Conexión UDP local con emparejamiento, confirmación y reconexión.
 - Hasta cuatro teléfonos pueden compartir un único mando virtual. Los botones se combinan y los ejes se mezclan según la intensidad.
 - Receptor Windows con ventana para iniciar/detener, elegir modo y consultar código e IP.
-- Modo teclado para juegos que permiten asignar teclas, como PPSSPP.
-- Modo XInput opcional mediante `vgamepad` y un controlador virtual compatible. Si no puede crear el mando, el modo Automático ahora muestra un aviso en español y cambia al modo teclado.
+- **Modo teclado predeterminado y recomendado** para juegos que permiten asignar teclas, como PPSSPP; no necesita controladores virtuales.
+- Modo XInput experimental mediante `vgamepad` y un controlador virtual compatible. No es requisito ni se instala ningún controlador. Si falla, Automático muestra un aviso en español y cambia al modo teclado.
 - Vibración local en Android. La vibración de retorno desde el juego depende de que XInput y el controlador virtual admitan notificaciones.
 - Liberación de controles al desconectar el teléfono, perder la conexión o cerrar el receptor.
 - Conexión por Wi-Fi, anclaje USB (RNDIS) y anclaje Bluetooth (PAN).
@@ -33,23 +33,34 @@ Nexora convierte uno o varios teléfonos Android en un mando táctil compartido 
 - Los teléfonos usados por las pruebas son clientes UDP simulados; no son móviles reales.
 - La prueba de humo no demuestra que un juego de Windows reconozca el mando virtual.
 - La vibración se prueba a nivel de lógica/protocolo, no con un teléfono y un juego reales.
-- La interfaz Android aún necesita una captura válida del emulador a 1200 × 720. El intento anterior falló porque el emulador de la máquina Linux no pudo arrancar; por eso no se afirma que el diseño esté visualmente validado.
+- La captura visual se genera con Robolectric en la JVM a 1200 × 720. Es una representación de la interfaz Android, no una prueba de un teléfono real; hay que revisar la imagen y después comprobar la distribución en el móvil.
 
 ### Pendiente de probar en equipos reales
 - Instalar el APK en un teléfono y comprobar que todos los controles caben, se ven y responden sin superponerse.
 - Conectar un teléfono y una PC por Wi-Fi.
 - Probar USB mediante anclaje RNDIS y Bluetooth mediante anclaje PAN.
 - Comprobar botones, cruceta, ambos sticks, gatillos, vibración, reconexión y liberación al desconectar.
-- Confirmar que XInput aparece en Windows y que los juegos lo reconocen cuando hay un controlador virtual compatible.
+- Confirmar en una PC real si el modo XInput experimental puede crear un mando virtual y si algún juego lo reconoce. No se recomienda instalar ViGEmBus, que está retirado.
 - Comprobar el modo teclado con PPSSPP en primer plano.
 
 Consulta [TESTING.md](TESTING.md) para seguir la prueba física paso a paso y [windows/README.md](windows/README.md) para la información del receptor.
 
 ## XInput y controladores virtuales
 
-El backend actual usa `vgamepad` y necesita un controlador virtual que cree un mando Xbox 360 compatible con XInput. ViGEmBus fue retirado y su repositorio oficial está archivado desde noviembre de 2023; no recibe actualizaciones. Nexora no instala controladores ni realiza cambios de sistema por su cuenta. Si falta el controlador o no se puede crear el mando, Automático activa el modo teclado y muestra instrucciones. La detección se ha probado mediante pruebas automatizadas de error simulado; todavía falta validar XInput en una PC real.
+**Modo recomendado: Teclado.** Es la opción predeterminada y no necesita instalar controladores. Para PPSSPP, configura sus teclas según [windows/PPSSPP.md](windows/PPSSPP.md).
 
-Información histórica oficial de ViGEmBus: https://github.com/nefarius/ViGEmBus/releases. Al ser un controlador de sistema retirado, no recomendamos instalarlo sin revisar primero su estado y pedir ayuda a una persona adulta de confianza. No descargues controladores de páginas de terceros.
+XInput queda como modo experimental. El backend actual usa `vgamepad`, cuyo camino tradicional depende de ViGEmBus. El proyecto oficial de ViGEmBus está archivado desde el 2 de noviembre de 2023 y su última versión publicada es 1.22.0. Aunque la licencia es BSD-3-Clause y sus versiones 1.17+ declaraban Windows 10/11, es un controlador de núcleo retirado y no lo recomendamos como requisito ni sugerimos instalarlo.
+
+Alternativas investigadas, pero **no integradas ni validadas por Nexora**:
+- **HIDMaestro (MIT):** declara Windows 10/11 x64 y Windows 11 ARM64. Requiere .NET 10 y permisos de administrador; en x64 usa UMDF2 con un certificado local propio, y en ARM64 recurre a USB/IP. No es un reemplazo directo de `vgamepad`.
+- **VIIPER:** emula dispositivos por USB/IP. La biblioteca integrada `libVIIPER` es GPL-3.0 y en Windows depende de `usbip-win2`, un controlador de núcleo que requiere instalación administrativa. No elimina la necesidad de un componente de sistema.
+
+Por ahora ninguna alternativa ha sido integrada y probada suficientemente para recomendarla como requisito. Nexora no instala controladores automáticamente. Si XInput falla, Automático activa el modo teclado. La prueba de ese cambio es simulada; XInput real sigue pendiente de una PC física.
+
+Fuentes oficiales:
+- https://github.com/nefarius/ViGEmBus
+- https://github.com/hifihedgehog/HIDMaestro
+- https://github.com/Alia5/VIIPER
 
 ## Conexiones compatibles
 
