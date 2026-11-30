@@ -170,7 +170,7 @@ class MainActivity : Activity() {
         root.addView(tuning, LinearLayout.LayoutParams(-1, 24))
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSizeDp = (screenHeightDp * 0.30f).toInt().coerceIn(96, 154)
+        val stickSizeDp = (screenHeightDp * 0.38f).toInt().coerceIn(104, 176)
         val stickSize = dp(stickSizeDp)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
