@@ -1,6 +1,6 @@
 # Nexora Gamepad para Android
 
-Versión de desarrollo: **0.6.0**.
+Versión de desarrollo: **0.7.0**.
 
 App de mando en horizontal. Requiere Android 8.0 o posterior.
 
@@ -39,6 +39,10 @@ El receptor Windows muestra un código temporal de seis dígitos. Introdúcelo e
 - Los perfiles se seleccionan manualmente; no detectan automáticamente el juego abierto en Windows.
 - Vibración local configurable y recepción de vibración de retorno desde Windows: solo acepta mensajes de la IP del PC configurado y el código de sesión, con duración máxima de 500 ms y límite de frecuencia. El envío desde Windows requiere un backend XInput compatible que notifique los eventos de vibración.
 - Los ajustes se guardan en el teléfono.
+
+## Asistente de conexión
+
+En el primer uso se abre el asistente para elegir Wi-Fi, USB o Bluetooth e introducir la IPv4 de Windows y el código temporal de seis dígitos. Después de emparejarse correctamente, el asistente no vuelve a aparecer automáticamente; se puede abrir de nuevo con el botón **CONECTAR**. Si no se ha completado el primer emparejamiento, vuelve a aparecer al abrir la aplicación.
 
 ## Privacidad
 No necesita cuenta, nube ni servidores externos. Los datos de control se envían directamente al PC dentro de la conexión local elegida. El protocolo UDP no cifra los datos; úsalo únicamente en una red de confianza.
