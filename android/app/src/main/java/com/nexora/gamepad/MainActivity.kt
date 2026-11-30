@@ -597,11 +597,18 @@ class MainActivity : Activity() {
         }
         status.text = if (usedSystemRoute) "● BUSCANDO PC (RUTA DEL SISTEMA)..." else "● BUSCANDO PC..."
         connectButton.text="BUSCANDO..."
+        val activeSocket = socket ?: run {
+            running = false
+            showConnectionError("● NO SE PUDO ABRIR LA CONEXIÓN")
+            connectButton.isEnabled = true
+            connectButton.text = "REINTENTAR"
+            return false
+        }
         thread(name="Nexora-Receiver") {
             val buffer=ByteArray(1024)
-            while (running) {
+            while (running && socket === activeSocket) {
                 try {
-                    val packet=DatagramPacket(buffer,buffer.size); socket?.receive(packet)
+                    val packet=DatagramPacket(buffer,buffer.size); activeSocket.receive(packet)
                     val response=JSONObject(String(packet.data,0,packet.length,Charsets.UTF_8))
                     if (packet.address == hostAddress && packet.port == port) {
                         when (response.optString("type")) {
@@ -652,12 +659,12 @@ class MainActivity : Activity() {
                             }
                         }
                     }
-                } catch (_: SocketTimeoutException) { } catch (_: Exception) { if (running) runOnUiThread { status.text="● ERROR DE RED" } }
+                } catch (_: SocketTimeoutException) { } catch (_: Exception) { if (running && socket === activeSocket) runOnUiThread { showConnectionError("● ERROR DE RED") } }
             }
         }
         sender=Executors.newSingleThreadScheduledExecutor()
         sender?.scheduleAtFixedRate({
-            if (running) {
+            if (running && socket === activeSocket) {
                 if (connected && System.currentTimeMillis() - lastResponseAt > 2500) {
                     connected = false
                     runOnUiThread { stopRumble(); status.text = "● PC SIN RESPUESTA"; status.setTextColor(Color.rgb(255,190,90)); connectButton.text = "REINTENTANDO..." }
