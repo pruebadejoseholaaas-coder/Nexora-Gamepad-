@@ -18,10 +18,10 @@ from tkinter import ttk
 class NexoraLauncher:
     def __init__(self, root):
         self.root = root
-        self.root.title("Nexora Gamepad")
+        self.root.title("Nexora Gamepad - Mando para PC")
         self.root.geometry("760x570")
         self.root.minsize(650, 480)
-        self.root.configure(bg="#111827")
+        self.root.configure(bg="#07152e")
         self.events = queue.Queue()
         self.process = None
         self.reader_thread = None
@@ -31,47 +31,47 @@ class NexoraLauncher:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("TFrame", background="#111827")
-        style.configure("TLabel", background="#111827", foreground="#e5e7eb", font=("Segoe UI", 10))
+        style.configure("TFrame", background="#07152e")
+        style.configure("TLabel", background="#07152e", foreground="#e5efff", font=("Segoe UI", 10))
         style.configure("Title.TLabel", font=("Segoe UI", 22, "bold"), foreground="#ffffff")
-        style.configure("Muted.TLabel", foreground="#9ca3af")
+        style.configure("Muted.TLabel", foreground="#a9c5ec")
         style.configure("TButton", font=("Segoe UI", 10), padding=8)
-        style.configure("TRadiobutton", background="#111827", foreground="#e5e7eb")
-        style.map("TRadiobutton", background=[("active", "#111827")], foreground=[("active", "#ffffff")])
+        style.configure("TRadiobutton", background="#07152e", foreground="#e5efff")
+        style.map("TRadiobutton", background=[("active", "#07152e")], foreground=[("active", "#ffffff")])
 
         outer = ttk.Frame(root, padding=20)
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="NEXORA GAMEPAD", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(outer, text="Convierte tu teléfono en un mando para juegos de PC.", style="Muted.TLabel").pack(anchor="w", pady=(2, 16))
+        ttk.Label(outer, text="Convierte tu teléfono en un mando para jugar en tu PC.", style="Muted.TLabel").pack(anchor="w", pady=(2, 16))
 
-        mode_frame = ttk.LabelFrame(outer, text="Modo de entrada", padding=10)
+        mode_frame = ttk.LabelFrame(outer, text="Modo de control", padding=10)
         mode_frame.pack(fill="x")
         self.mode = tk.StringVar(value="auto")
-        ttk.Radiobutton(mode_frame, text="Automático (mando XInput si está disponible)", variable=self.mode, value="auto").pack(anchor="w")
-        ttk.Radiobutton(mode_frame, text="Teclado (ideal para PPSSPP)", variable=self.mode, value="keyboard").pack(anchor="w")
-        ttk.Radiobutton(mode_frame, text="Diagnóstico (solo recibir controles)", variable=self.mode, value="diagnostic").pack(anchor="w")
+        ttk.Radiobutton(mode_frame, text="Automático (mando virtual si está disponible)", variable=self.mode, value="auto").pack(anchor="w")
+        ttk.Radiobutton(mode_frame, text="Teclado (recomendado para PPSSPP)", variable=self.mode, value="keyboard").pack(anchor="w")
+        ttk.Radiobutton(mode_frame, text="Diagnóstico (solo comprobar la conexión)", variable=self.mode, value="diagnostic").pack(anchor="w")
 
         actions = ttk.Frame(outer)
         actions.pack(fill="x", pady=12)
-        self.start_button = ttk.Button(actions, text="Iniciar receptor", command=self.start_receiver)
+        self.start_button = ttk.Button(actions, text="Iniciar conexión", command=self.start_receiver)
         self.start_button.pack(side="left")
-        self.stop_button = ttk.Button(actions, text="Detener", command=self.stop_receiver, state="disabled")
+        self.stop_button = ttk.Button(actions, text="Detener conexión", command=self.stop_receiver, state="disabled")
         self.stop_button.pack(side="left", padx=8)
-        self.status = ttk.Label(actions, text="● DETENIDO", foreground="#fca5a5")
+        self.status = ttk.Label(actions, text="● DESCONECTADO", foreground="#fca5a5")
         self.status.pack(side="right")
 
         pairing = ttk.Frame(outer)
         pairing.pack(fill="x", pady=(2, 12))
-        ttk.Label(pairing, text="CÓDIGO DE EMPAREJAMIENTO", style="Muted.TLabel").pack(anchor="w")
+        ttk.Label(pairing, text="CÓDIGO PARA CONECTAR EL TELÉFONO", style="Muted.TLabel").pack(anchor="w")
         self.code = tk.StringVar(value="------")
         code_row = ttk.Frame(pairing)
         code_row.pack(anchor="w")
-        ttk.Label(code_row, textvariable=self.code, font=("Consolas", 27, "bold"), foreground="#60a5fa", background="#111827").pack(side="left")
+        ttk.Label(code_row, textvariable=self.code, font=("Consolas", 27, "bold"), foreground="#3b9cff", background="#111827").pack(side="left")
         self.copy_button = ttk.Button(code_row, text="Copiar código", command=self.copy_code, state="disabled")
         self.copy_button.pack(side="left", padx=14)
-        ttk.Label(pairing, text="Escribe este código y la IPv4 del PC en la aplicación Android.", style="Muted.TLabel").pack(anchor="w")
+        ttk.Label(pairing, text="Abre Nexora en Android e introduce este código y la dirección IPv4 de esta PC.", style="Muted.TLabel").pack(anchor="w")
 
-        ttk.Label(outer, text="Actividad y direcciones de red").pack(anchor="w")
+        ttk.Label(outer, text="Estado y direcciones de red").pack(anchor="w")
         log_frame = ttk.Frame(outer)
         log_frame.pack(fill="both", expand=True, pady=(6, 0))
         self.log = tk.Text(log_frame, height=12, bg="#030712", fg="#d1d5db", insertbackground="#ffffff",
@@ -81,7 +81,7 @@ class NexoraLauncher:
         self.log.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
-        ttk.Label(outer, text="Conexión local directa. No usa cuentas, nube ni telemetría.", style="Muted.TLabel").pack(anchor="w", pady=(10, 0))
+        ttk.Label(outer, text="Conexión local directa. Sin cuentas, anuncios ni servicios en la nube.", style="Muted.TLabel").pack(anchor="w", pady=(10, 0))
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.root.after(100, self.process_events)
 
@@ -117,7 +117,7 @@ class NexoraLauncher:
             return
         command = self.receiver_command()
         if not os.path.isfile(command[0]):
-            self.append_log("No se encontró el receptor. Revisa que el paquete esté completo.")
+            self.append_log("No se encontró el componente de conexión. Comprueba que el ZIP esté extraído por completo.")
             return
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
@@ -131,7 +131,7 @@ class NexoraLauncher:
                 creationflags=creationflags, env=env
             )
         except OSError as exc:
-            self.append_log("No se pudo iniciar el receptor: " + str(exc))
+            self.append_log("No se pudo iniciar la conexión: " + str(exc))
             self.process = None
             return
         self.code.set("------")
@@ -183,14 +183,14 @@ class NexoraLauncher:
                 if kind == "line":
                     self.append_log(payload)
                     if "Nexora Gamepad escucha" in payload:
-                        self.status.configure(text="● ESCUCHANDO", foreground="#86efac")
+                        self.status.configure(text="● ESPERANDO TELÉFONOS", foreground="#86efac")
                 elif kind == "exit":
                     process, code = payload
                     if process is self.process:
                         self.process = None
                         self.start_button.configure(state="normal")
                         self.stop_button.configure(state="disabled")
-                        self.status.configure(text="● DETENIDO", foreground="#fca5a5")
+                        self.status.configure(text="● DESCONECTADO", foreground="#fca5a5")
                         self.code.set("------")
                         self.copy_button.configure(state="disabled")
                     self.append_log("Receptor finalizado (código " + str(code) + ").")
