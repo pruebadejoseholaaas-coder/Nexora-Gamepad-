@@ -56,6 +56,44 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+  android-layout-preview:
+    name: Android layout preview (1200x720)
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nexora-Gamepad-Android
+          path: android-apk
+      - name: Launch app on a 1200x720 Android emulator and capture layout
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb shell wm size 1200x720
+            adb shell wm density 240
+            adb shell settings put system font_scale 1.0
+            adb install android-apk/*.apk
+            adb shell am start -n com.nexora.gamepad/.MainActivity
+            sleep 5
+            adb shell input keyevent 4
+            sleep 2
+            mkdir -p layout-preview
+            adb exec-out screencap -p > layout-preview/nexora-1200x720.png
+            adb shell uiautomator dump /sdcard/nexora-window.xml
+            adb pull /sdcard/nexora-window.xml layout-preview/nexora-window.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Gamepad-Layout-1200x720
+          path: layout-preview/
+          if-no-files-found: error
+
   windows:
     name: Windows EXE
     runs-on: windows-latest
