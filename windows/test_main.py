@@ -113,7 +113,7 @@ class ProtocolTests(unittest.TestCase):
         parsed = main.parse_input({
             "type": "input",
             "version": 1,
-            "buttons": ["A", "LB", "UNKNOWN"],
+            "buttons": ["A", "LB"],
             "axes": {"leftX": 0.5, "leftY": -0.25},
         })
         self.assertIsNotNone(parsed)
@@ -183,12 +183,21 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(main.keyboard_keys(set(), {"leftTrigger": 0.6}), {0x31})
         self.assertEqual(main.keyboard_keys(set(), {"rightTrigger": 0.5}), set())
 
-    def test_parse_input_ignores_unknown_axes(self):
-        parsed = main.parse_input({
+    def test_parse_input_rejects_unknown_axes_and_buttons(self):
+        self.assertIsNone(main.parse_input({
             "type": "input", "version": 1,
             "buttons": [], "axes": {"leftX": 0.4, "unexpected": 999}
-        })
-        self.assertEqual(parsed[1], {"leftX": 0.4})
+        }))
+        self.assertIsNone(main.parse_input({
+            "type": "input", "version": 1,
+            "buttons": ["UNKNOWN"], "axes": {}
+        }))
+
+    def test_parse_input_rejects_non_numeric_axis_values(self):
+        self.assertIsNone(main.parse_input({
+            "type": "input", "version": 1,
+            "buttons": [], "axes": {"leftX": "north"}
+        }))
 
     def test_expire_inactive_clients_removes_only_stale_phone(self):
         seen = {"old": 10.0, "active": 10.8}
@@ -225,6 +234,20 @@ class ProtocolTests(unittest.TestCase):
         self.assertIn(("192.168.1.50", 41001), paired)
         self.assertIn(("192.168.1.50", 41003), paired)
         self.assertIn(("192.168.1.50", 41004), paired)
+
+    def test_expiring_one_phone_keeps_other_phone_controls_active(self):
+        seen = {"phone1": 10.0, "phone2": 10.8}
+        states = {
+            "phone1": ({"A"}, {"leftX": 1.0}, 10.0),
+            "phone2": ({"B"}, {"leftX": -0.7}, 10.8),
+        }
+        paired = {"phone1", "phone2"}
+        expired = main.expire_inactive_clients(seen, states, paired, now=11.2, timeout=1.0)
+        self.assertEqual(expired, ["phone1"])
+        buttons, axes = main.merge_client_states(states)
+        self.assertEqual(buttons, {"B"})
+        self.assertEqual(axes["leftX"], -0.7)
+        self.assertEqual(paired, {"phone2"})
 
     def test_expire_inactive_clients_returns_empty_when_all_active(self):
         seen = {"phone": 20.0}
