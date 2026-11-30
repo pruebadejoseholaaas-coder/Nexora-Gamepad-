@@ -170,7 +170,8 @@ class MainActivity : Activity() {
         root.addView(tuning, LinearLayout.LayoutParams(-1, 24))
 
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val stickSize = (screenHeightDp * 0.30f).toInt().coerceIn(96, 154)
+        val stickSizeDp = (screenHeightDp * 0.30f).toInt().coerceIn(96, 154)
+        val stickSize = dp(stickSizeDp)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
             Triple("LT", "LT", 70), Triple("LB", "LB", 58),
@@ -179,7 +180,7 @@ class MainActivity : Activity() {
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
             val slot = LinearLayout(this).apply { gravity = Gravity.CENTER }
-            slot.addView(roundControlButton(label, key, diameter), LinearLayout.LayoutParams(diameter, diameter))
+            slot.addView(roundControlButton(label, key, diameter), LinearLayout.LayoutParams(dp(diameter), dp(diameter)))
             shoulderRow.addView(slot, LinearLayout.LayoutParams(0, -2, 1f))
         }
         root.addView(shoulderRow, LinearLayout.LayoutParams(-1, -2))
@@ -191,16 +192,16 @@ class MainActivity : Activity() {
 
         val leftStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         leftStick.addView(JoystickView("leftX", "leftY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        leftStick.addView(roundControlButton("L3", "LS", 30), LinearLayout.LayoutParams(30, 30))
+        leftStick.addView(roundControlButton("L3", "LS", 30), LinearLayout.LayoutParams(dp(30), dp(30)))
         game.addView(leftStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val rightStick = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         rightStick.addView(JoystickView("rightX", "rightY"), LinearLayout.LayoutParams(stickSize, stickSize))
-        rightStick.addView(roundControlButton("R3", "RS", 30), LinearLayout.LayoutParams(30, 30))
+        rightStick.addView(roundControlButton("R3", "RS", 30), LinearLayout.LayoutParams(dp(30), dp(30)))
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
-        val faceSize = (stickSize * 0.42f).toInt().coerceIn(52, 76)
+        val faceSize = dp((stickSizeDp * 0.42f).toInt().coerceIn(52, 76))
         val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X"), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B"), LinearLayout.LayoutParams(faceSize,faceSize))
         val row3 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row3.addView(faceButton("A"), LinearLayout.LayoutParams(faceSize,faceSize))
@@ -429,11 +430,13 @@ class MainActivity : Activity() {
     }
     private fun dpad(): View {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        box.addView(roundControlButton("▲","UP",62), LinearLayout.LayoutParams(62,62))
+        box.addView(roundControlButton("▲","UP",62), LinearLayout.LayoutParams(dp(62),dp(62)))
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,62), LinearLayout.LayoutParams(62,62)) }
+        listOf(Triple("◀","LEFT",0),Triple("▼","DOWN",1),Triple("▶","RIGHT",2)).forEach { row.addView(roundControlButton(it.first,it.second,62), LinearLayout.LayoutParams(dp(62),dp(62))) }
         box.addView(row); return box
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun roundControlButton(label: String, key: String, diameterDp: Int): Button = controlButton(label, key).apply {
         background = android.graphics.drawable.GradientDrawable().apply {
