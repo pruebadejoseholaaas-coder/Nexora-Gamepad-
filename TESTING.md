@@ -26,10 +26,9 @@ El modo Teclado no instala controladores y envía teclas a la ventana que esté 
 
 1. Conecta el teléfono y la PC a la misma red Wi-Fi.
 2. En Windows, pulsa **Iniciar conexión**. El código de seis dígitos se genera y aparece en la ventana de Windows; también se muestra la dirección IPv4.
-3. Instala y abre el APK en Android. La aplicación se abre en horizontal.
-4. Pulsa **CONECTAR CON LA PC • CONFIGURAR**.
-5. Selecciona **WI-FI** e introduce la IPv4 de Windows y el código que aparece en la PC.
-6. Pulsa **Conectar** y espera el estado **CONECTADO**.
+3. Instala y abre el APK en Android. La aplicación se abre en horizontal y muestra automáticamente el diálogo de conexión hasta que se complete el primer emparejamiento.
+4. Selecciona **WI-FI** e introduce la IPv4 de Windows y el código que aparece en la PC.
+5. Pulsa **Conectar** y espera el estado **CONECTADO**. Si cierras el diálogo o la conexión falla, puedes abrirlo con **CONECTAR CON LA PC • CONFIGURAR**; volverá a aparecer automáticamente al abrir la app mientras no se haya completado el primer emparejamiento.
 
 **Importante:** el código no se genera en Android. Lo genera Windows al iniciar la conexión. Android solo introduce ese código para emparejarse.
 7. Abre PPSSPP en Windows y déjalo en primer plano.
