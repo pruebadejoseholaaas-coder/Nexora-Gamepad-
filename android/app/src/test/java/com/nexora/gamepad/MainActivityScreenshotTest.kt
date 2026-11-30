@@ -5,15 +5,25 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.os.Looper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
+
+private fun ViewGroup.childrenForDiagnostics(out: StringBuilder, prefix: String = "") {
+    for (index in 0 until childCount) {
+        val child = getChildAt(index)
+        out.appendLine("${prefix}[${index}] ${child.javaClass.simpleName} ${child.left},${child.top}-${child.right},${child.bottom} size=${child.width}x${child.height} visibility=${child.visibility}")
+        if (child is ViewGroup) child.childrenForDiagnostics(out, prefix + "  ")
+    }
+}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "land")
@@ -34,7 +44,8 @@ class MainActivityScreenshotTest {
         appMetrics.densityDpi = 240
         appMetrics.scaledDensity = 1.5f
 
-        val activityController = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activityController = Robolectric.buildActivity(MainActivity::class.java).setup().visible()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
         val activity = activityController.get()
         val metrics = activity.resources.displayMetrics
         metrics.widthPixels = 1200
@@ -50,9 +61,13 @@ class MainActivityScreenshotTest {
         val heightSpec = View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY)
         controllerRoot.measure(widthSpec, heightSpec)
         controllerRoot.layout(0, 0, 1200, 720)
+        controllerRoot.requestLayout()
+        controllerRoot.forceLayout()
 
         val bitmap = Bitmap.createBitmap(1200, 720, Bitmap.Config.ARGB_8888)
-        controllerRoot.draw(Canvas(bitmap))
+        activity.window.decorView.measure(widthSpec, heightSpec)
+        activity.window.decorView.layout(0, 0, 1200, 720)
+        activity.window.decorView.draw(Canvas(bitmap))
 
         val output = File("build/reports/nexora-layout-1200x720.png")
         output.parentFile?.mkdirs()
@@ -69,7 +84,17 @@ class MainActivityScreenshotTest {
                 sampledColors.add(bitmap.getPixel(x, y))
             }
         }
-        println("NEXORA_SCREENSHOT root=${controllerRoot.width}x${controllerRoot.height}, children=${(controllerRoot as? ViewGroup)?.childCount}, colors=${sampledColors.size}")
+        val diagnostic = buildString {
+            appendLine("root=${controllerRoot.javaClass.name} ${controllerRoot.width}x${controllerRoot.height} children=${(controllerRoot as? ViewGroup)?.childCount}")
+            appendLine("content=${content.width}x${content.height}")
+            if (controllerRoot is ViewGroup) controllerRoot.childrenForDiagnostics(this)
+            appendLine("sampledColors=${sampledColors.size}")
+        }
+        File("build/reports/nexora-layout-diagnostic.txt").apply {
+            parentFile?.mkdirs()
+            writeText(diagnostic)
+        }
+        println(diagnostic)
         assertTrue("La captura solo contiene un color; los controles no se dibujaron (colores=${sampledColors.size})", sampledColors.size > 1)
 
         bitmap.recycle()
