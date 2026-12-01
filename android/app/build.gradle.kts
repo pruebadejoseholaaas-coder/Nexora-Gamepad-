@@ -24,4 +24,19 @@ android {
         jvmTarget = "17"
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "nexora.preview.dir",
+        layout.buildDirectory.dir("outputs/layout-preview").get().asFile.absolutePath
+    )
 }
