@@ -33,10 +33,10 @@ Nexora convierte uno o varios teléfonos Android en un mando táctil compartido 
 - Los teléfonos usados por las pruebas son clientes UDP simulados; no son móviles reales.
 - La prueba de humo no demuestra que un juego de Windows reconozca el mando virtual.
 - La vibración se prueba a nivel de lógica/protocolo, no con un teléfono y un juego reales.
-- La captura visual de referencia se ejecuta en un emulador Android a **1600 × 720 y 320 dpi** (horizontal, equivalente a 800 × 360 dp). La misma sesión comprueba también **1280 × 720** y **1200 × 720**. La inspección de esas imágenes es una prueba de emulador, no de un teléfono real; la cámara frontal, las esquinas y los márgenes del modelo físico deben confirmarse también en el móvil.
+- las capturas visuales se generan en la JVM con Robolectric y `GraphicsMode.Mode.NATIVE`: **1600 × 720 (800 × 360 dp)**, **1280 × 720 (640 × 360 dp)** y **1200 × 720 (600 × 360 dp)** a 320 dpi equivalentes. No validan la cámara frontal, esquinas físicas ni barras del sistema; esos márgenes deben confirmarse en el teléfono real.
 
 ### Pendiente de probar en equipos reales
-- Inspeccionar las capturas reales del emulador a 1600 × 720, 1280 × 720 y 1200 × 720, y comprobar en un teléfono que los controles caben, se ven y responden sin superponerse.
+- Inspeccionar los tres PNG de Robolectric a 1600 × 720, 1280 × 720 y 1200 × 720, y comprobar en un teléfono que los controles caben, se ven y responden sin superponerse.
 - Conectar un teléfono y una PC por Wi-Fi.
 - Probar USB mediante anclaje RNDIS y Bluetooth mediante anclaje PAN.
 - Comprobar botones, cruceta, ambos sticks, gatillos, vibración, reconexión y liberación al desconectar.
