@@ -2,11 +2,11 @@
 
 Versión de desarrollo: **0.7.0**.
 
-App de mando bloqueada en horizontal. Requiere Android 8.0 o posterior. Resolución visual principal de referencia: **1600 × 720 píxeles a 320 dpi** (800 × 360 dp). También se revisa la distribución a 1280 × 720 y 1200 × 720.
+App de mando bloqueada en horizontal. Requiere Android 8.0 o posterior. Resolución visual principal de referencia: **1600 × 720 píxeles a 320 dpi** (800 × 360 dp). También se generan PNG con Robolectric en la JVM a 1280 × 720 y 1200 × 720 (equivalentes a 640 × 360 dp y 600 × 360 dp).
 
 ## Diseño horizontal y área segura
 
-La actividad permanece en horizontal y oculta las barras del sistema durante el uso del mando. La interfaz aplica márgenes seguros de los insets del sistema y del recorte de pantalla (`display cutout`) para evitar colocar controles debajo de una cámara frontal o en zonas no visibles. La escala se calcula usando el espacio lógico disponible y la densidad del dispositivo; las capturas automatizadas de referencia son 1600 × 720 a 320 dpi, 1280 × 720 y 1200 × 720. Las capturas de emulador no sustituyen la comprobación en un teléfono físico.
+La actividad permanece en horizontal y oculta las barras del sistema durante el uso del mando. La interfaz aplica márgenes seguros de los insets del sistema y del recorte de pantalla (`display cutout`) para evitar colocar controles debajo de una cámara frontal o en zonas no visibles. La escala se calcula usando el espacio lógico disponible y la densidad del dispositivo; las capturas automatizadas se generan en la JVM con Robolectric y `GraphicsMode.Mode.NATIVE`, dibujando la vista principal medida y colocada con las dimensiones exactas: 1600 × 720 (800 × 360 dp), 1280 × 720 (640 × 360 dp) y 1200 × 720 (600 × 360 dp), todas a 320 dpi equivalentes. No son capturas de un emulador ni de un teléfono real, y no validan la cámara frontal, las esquinas físicas ni las barras del sistema.
 
 ## Conexión por Wi-Fi, USB o Bluetooth
 
