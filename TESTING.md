@@ -23,7 +23,7 @@ Si una ejecución no está verde, no uses sus archivos como si fueran una versi�
 4. Abre **Nexora Gamepad**.
 5. Coloca el teléfono en horizontal. Debe aparecer el mando y el asistente para conectarlo.
 
-La referencia principal es **1600 × 720 píxeles en horizontal a 320 dpi**. También se generan capturas a **1280 × 720** y **1200 × 720**. Aunque las capturas del emulador pasen la revisión, comprueba los márgenes de cámara, esquinas y barras en el teléfono real.
+La referencia principal es **1600 × 720 píxeles en horizontal a 320 dpi**. Robolectric genera tres PNG directamente desde la vista principal del mando en la JVM: **1600 × 720 (800 × 360 dp)**, **1280 × 720 (640 × 360 dp)** y **1200 × 720 (600 × 360 dp)**. Las capturas no incluyen ni validan la cámara frontal, las esquinas físicas ni las barras del sistema; esos márgenes deben confirmarse en el teléfono real.
 
 ## 3. Abrir Nexora en Windows
 
@@ -115,9 +115,9 @@ Estas opciones no son USB HID ni Bluetooth HID. Son conexiones de red compartida
 
 La disponibilidad de estos tipos de anclaje depende del teléfono, Windows y sus adaptadores. Si no aparecen, deja esa prueba pendiente y continúa usando Wi-Fi.
 
-## 10. Captura visual y alcance de las pruebas
+## 10. Capturas JVM y alcance de las pruebas
 
-El artefacto `Nexora-Gamepad-Layout-Previews` contiene tres capturas reales del emulador Android: `nexora-1600x720.png` (referencia principal, 320 dpi), `nexora-1280x720.png` y `nexora-1200x720.png`. Se toman en la misma sesión del emulador y permiten revisar la distribución en pantallas alargadas. No equivalen a una prueba en un teléfono físico.
+El artefacto `Nexora-Gamepad-Layout-Previews` contiene tres PNG generados por Robolectric en la JVM: `nexora-1600x720.png` (800 × 360 dp), `nexora-1280x720.png` (640 × 360 dp) y `nexora-1200x720.png` (600 × 360 dp), todos a 320 dpi equivalentes. El test activa `GraphicsMode.Mode.NATIVE`, mide y coloca la vista principal con dimensiones exactas y rechaza imágenes que solo tengan el color de fondo. Estas imágenes no sustituyen una prueba en un teléfono físico.
 
 ## 11. Qué falta comprobar físicamente
 
