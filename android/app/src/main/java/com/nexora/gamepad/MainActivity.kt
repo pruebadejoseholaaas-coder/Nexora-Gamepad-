@@ -223,7 +223,7 @@ class MainActivity : Activity() {
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val shoulderSpecs = listOf(
             Triple("LT", "LT", (76 * shoulderScale).toInt()), Triple("LB", "LB", (66 * shoulderScale).toInt()),
-            Triple("Ⅱ", "BACK", (52 * shoulderScale).toInt()), Triple("☰", "START", (52 * shoulderScale).toInt()),
+            Triple("SELECT", "BACK", (60 * shoulderScale).toInt()), Triple("START", "START", (60 * shoulderScale).toInt()),
             Triple("RB", "RB", (66 * shoulderScale).toInt()), Triple("RT", "RT", (76 * shoulderScale).toInt())
         )
         shoulderSpecs.forEach { (label, key, diameter) ->
