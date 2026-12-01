@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            if gradle testDebugUnitTest; then
+            if gradle testDebugUnitTest --stacktrace; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -63,6 +63,15 @@ jobs:
           done
           echo "Las pruebas Robolectric no terminaron después de tres intentos."
           exit 1
+      - name: Upload Android unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Gamepad-Android-Test-Reports
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/**
+            android/app/build/test-results/testDebugUnitTest/**
+          if-no-files-found: warn
       - name: Run Android lint
         working-directory: android
         run: gradle lintDebug
