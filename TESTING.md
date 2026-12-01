@@ -23,7 +23,7 @@ Si una ejecución no está verde, no uses sus archivos como si fueran una versi�
 4. Abre **Nexora Gamepad**.
 5. Coloca el teléfono en horizontal. Debe aparecer el mando y el asistente para conectarlo.
 
-Todavía no damos por comprobado que todos los controles quepan en cada modelo de teléfono. En tu pantalla de 1200 × 720 habrá que revisar que no falte ninguna parte.
+La referencia principal es **1600 × 720 píxeles en horizontal a 320 dpi**. También se generan capturas a **1280 × 720** y **1200 × 720**. Aunque las capturas del emulador pasen la revisión, comprueba los márgenes de cámara, esquinas y barras en el teléfono real.
 
 ## 3. Abrir Nexora en Windows
 
@@ -117,11 +117,11 @@ La disponibilidad de estos tipos de anclaje depende del teléfono, Windows y sus
 
 ## 10. Captura visual y alcance de las pruebas
 
-La imagen `Nexora-Gamepad-Layout-1200x720` se captura ejecutando la aplicación en un emulador Android configurado a 1200 × 720 píxeles y 240 dpi. Es una captura real del emulador, pero no equivale a una prueba en un teléfono físico. Revisa la imagen y confirma también la distribución en tu teléfono.
+El artefacto `Nexora-Gamepad-Layout-Previews` contiene tres capturas reales del emulador Android: `nexora-1600x720.png` (referencia principal, 320 dpi), `nexora-1280x720.png` y `nexora-1200x720.png`. Se toman en la misma sesión del emulador y permiten revisar la distribución en pantallas alargadas. No equivalen a una prueba en un teléfono físico.
 
 ## 11. Qué falta comprobar físicamente
 
-- Que la interfaz completa se vea en el teléfono sin botones cortados ni superpuestos.
+- Que la interfaz completa se vea en el teléfono sin botones cortados ni superpuestos, incluidos los márgenes de cámara frontal, esquinas redondeadas y barras del sistema.
 - Que todos los botones, cruceta, sticks y gatillos respondan bien en el teléfono real.
 - Que la conexión Wi-Fi funcione de manera estable.
 - Que USB RNDIS y Bluetooth PAN funcionen en los equipos disponibles.
