@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.SeekBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +31,67 @@ class LayoutPreviewTest {
     @Test
     @Config(sdk = [35], qualifiers = "w600dp-h360dp-land-xhdpi")
     fun captures1200x720() = capture(1200, 720, "nexora-1200x720.png")
+
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun profilesRestoreIndependentSettingsAndMappings() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        try {
+            val preferences = activity.getSharedPreferences("nexora_settings", 0)
+            preferences.edit()
+                .putFloat("profile_GENERAL_sensitivity", 0.75f)
+                .putFloat("profile_GENERAL_deadzone", 0.10f)
+                .putString("profile_GENERAL_map_A", "X")
+                .putFloat("profile_PPSSPP_sensitivity", 1.30f)
+                .putFloat("profile_PPSSPP_deadzone", 0.02f)
+                .putString("profile_PPSSPP_face_layout", "NINTENDO")
+                .putString("profile_PPSSPP_map_A", "B")
+                .putFloat("profile_ACCION_sensitivity", 0.95f)
+                .putFloat("profile_ACCION_deadzone", 0.12f)
+                .putFloat("profile_PERSONAL_sensitivity", 1.20f)
+                .putFloat("profile_PERSONAL_deadzone", 0.15f)
+                .apply()
+
+            val buttons = readField<Map<String, Button>>(activity, "profileButtons")
+            val mappings = readField<Map<String, String>>(activity, "buttonMapping")
+
+            buttons.getValue("GENERAL").performClick()
+            assertEquals("GENERAL", preferences.getString("active_profile", null))
+            assertEquals(0.75f, readField<Number>(activity, "stickSensitivity").toFloat(), 0.001f)
+            assertEquals(0.10f, readField<Number>(activity, "stickDeadzone").toFloat(), 0.001f)
+            assertEquals("X", mappings["A"])
+
+            buttons.getValue("PPSSPP").performClick()
+            assertEquals("PPSSPP", preferences.getString("active_profile", null))
+            assertEquals(1.30f, readField<Number>(activity, "stickSensitivity").toFloat(), 0.001f)
+            assertEquals(0.02f, readField<Number>(activity, "stickDeadzone").toFloat(), 0.001f)
+            assertEquals("NINTENDO", readField<String>(activity, "faceLayout"))
+            assertEquals("B", mappings["A"])
+
+            buttons.getValue("ACCION").performClick()
+            assertEquals(0.95f, readField<Number>(activity, "stickSensitivity").toFloat(), 0.001f)
+            assertEquals(0.12f, readField<Number>(activity, "stickDeadzone").toFloat(), 0.001f)
+
+            buttons.getValue("PERSONAL").performClick()
+            assertEquals("PERSONAL", preferences.getString("active_profile", null))
+            assertEquals(1.20f, readField<Number>(activity, "stickSensitivity").toFloat(), 0.001f)
+            assertEquals(0.15f, readField<Number>(activity, "stickDeadzone").toFloat(), 0.001f)
+
+            val sensitivity = readField<SeekBar>(activity, "sensitivityControl")
+            sensitivity.progress = 60
+            assertEquals(1.10f, preferences.getFloat("profile_PERSONAL_sensitivity", 0f), 0.001f)
+        } finally {
+            activity.finish()
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> readField(activity: MainActivity, name: String): T {
+        val field = activity.javaClass.getDeclaredField(name)
+        field.isAccessible = true
+        return field.get(activity) as T
+    }
 
     private fun collectLabels(view: View, labels: MutableMap<String, Int>) {
         if (view is android.widget.TextView) {
