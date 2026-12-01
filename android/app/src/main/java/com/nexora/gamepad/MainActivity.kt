@@ -115,11 +115,19 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(7, 21, 46))
             // Mantener todos los controles dentro del área segura en teléfonos con notch o esquinas curvas.
             setOnApplyWindowInsetsListener { view, insets ->
-                val cutout = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout else null
-                val safeLeft = maxOf(insets.systemWindowInsetLeft, cutout?.safeInsetLeft ?: 0)
-                val safeTop = maxOf(insets.systemWindowInsetTop, cutout?.safeInsetTop ?: 0)
-                val safeRight = maxOf(insets.systemWindowInsetRight, cutout?.safeInsetRight ?: 0)
-                val safeBottom = maxOf(insets.systemWindowInsetBottom, cutout?.safeInsetBottom ?: 0)
+                val cutoutSafeInsets = if (Build.VERSION.SDK_INT >= 28) {
+                    val cutout = insets.displayCutout
+                    intArrayOf(
+                        cutout?.safeInsetLeft ?: 0,
+                        cutout?.safeInsetTop ?: 0,
+                        cutout?.safeInsetRight ?: 0,
+                        cutout?.safeInsetBottom ?: 0
+                    )
+                } else intArrayOf(0, 0, 0, 0)
+                val safeLeft = maxOf(insets.systemWindowInsetLeft, cutoutSafeInsets[0])
+                val safeTop = maxOf(insets.systemWindowInsetTop, cutoutSafeInsets[1])
+                val safeRight = maxOf(insets.systemWindowInsetRight, cutoutSafeInsets[2])
+                val safeBottom = maxOf(insets.systemWindowInsetBottom, cutoutSafeInsets[3])
                 val roundedTopLeft = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0 else 0
                 val roundedTopRight = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0 else 0
                 val roundedBottomLeft = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0 else 0
