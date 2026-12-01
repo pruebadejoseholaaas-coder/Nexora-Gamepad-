@@ -108,7 +108,22 @@ class MainActivity : Activity() {
     }
 
     private fun buildInterface() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 5, 10, 5); setBackgroundColor(Color.rgb(7, 21, 46)) }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+            setBackgroundColor(Color.rgb(7, 21, 46))
+            // Mantener todos los controles dentro del área segura en teléfonos con notch o esquinas curvas.
+            setOnApplyWindowInsetsListener { view, insets ->
+                val cutout = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout else null
+                val safeLeft = maxOf(insets.systemWindowInsetLeft, cutout?.safeInsetLeft ?: 0)
+                val safeTop = maxOf(insets.systemWindowInsetTop, cutout?.safeInsetTop ?: 0)
+                val safeRight = maxOf(insets.systemWindowInsetRight, cutout?.safeInsetRight ?: 0)
+                val safeBottom = maxOf(insets.systemWindowInsetBottom, cutout?.safeInsetBottom ?: 0)
+                view.setPadding(dp(10) + safeLeft, dp(5) + safeTop, dp(10) + safeRight, dp(5) + safeBottom)
+                insets
+            }
+        }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
@@ -176,14 +191,16 @@ class MainActivity : Activity() {
         tuning.addView(deadzoneControl, LinearLayout.LayoutParams(0, 24, 1f))
         
 
-        // Ajustar el tamaño al espacio real en dp: 1200x720 puede equivaler a
-        // anchos lógicos muy distintos según la densidad de cada teléfono.
+        // Ajustar el mando al espacio lógico real. La referencia visual es 1600x720
+        // en horizontal a 320 dpi (800x360 dp); otras resoluciones usan la misma
+        // distribución proporcional para conservar controles visibles y táctiles.
         val density = resources.displayMetrics.density
         val screenHeightDp = (resources.displayMetrics.heightPixels / density).toInt()
         val screenWidthDp = (resources.displayMetrics.widthPixels / density).toInt()
-        val controlColumnDp = (screenWidthDp - 20).coerceAtLeast(1) / 4.2f
+        val safeWidthDp = (screenWidthDp - 20).coerceAtLeast(1)
+        val controlColumnDp = safeWidthDp / 4.2f
         val stickSizeDp = minOf(screenHeightDp * 0.40f, controlColumnDp * 0.94f)
-            .toInt().coerceIn(84, 168)
+            .toInt().coerceIn(76, 168)
         val stickSize = dp(stickSizeDp)
         val shoulderScale = (screenHeightDp / 400f).coerceIn(0.62f, 1f)
         val shoulderRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
@@ -215,7 +232,7 @@ class MainActivity : Activity() {
         game.addView(rightStick, LinearLayout.LayoutParams(0, -1, 1.1f))
 
         val face = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false }
-        val faceSizeDp = minOf(screenHeightDp * 0.16f, screenWidthDp * 0.135f).toInt().coerceIn(38, 62)
+        val faceSizeDp = minOf(screenHeightDp * 0.16f, controlColumnDp * 0.34f).toInt().coerceIn(36, 62)
         val faceSize = dp(faceSizeDp)
         val row1 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row1.addView(faceButton("Y", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize))
         val row2 = LinearLayout(this).apply { gravity = Gravity.CENTER }; row2.addView(faceButton("X", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize)); row2.addView(faceButton("B", faceSizeDp), LinearLayout.LayoutParams(faceSize,faceSize))
