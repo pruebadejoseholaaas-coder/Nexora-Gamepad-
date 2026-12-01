@@ -30,6 +30,17 @@ class LayoutPreviewTest {
     @Config(sdk = [35], qualifiers = "w600dp-h360dp-land-xhdpi")
     fun captures1200x720() = capture(1200, 720, "nexora-1200x720.png")
 
+    private fun collectLabels(view: View, labels: MutableMap<String, Int>) {
+        if (view is android.widget.TextView) {
+            labels[view.text.toString()] = view.height
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                collectLabels(view.getChildAt(index), labels)
+            }
+        }
+    }
+
     private fun capture(widthPx: Int, heightPx: Int, filename: String) {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         try {
@@ -44,6 +55,23 @@ class LayoutPreviewTest {
             controllerView.layout(0, 0, widthPx, heightPx)
             assertEquals(widthPx, controllerView.width)
             assertEquals(heightPx, controllerView.height)
+
+            val visibleLabels = linkedMapOf<String, Int>()
+            collectLabels(controllerView, visibleLabels)
+            val requiredLabels = setOf(
+                "NEXORA GAMEPAD", "CONECTAR", "AJUSTES",
+                "LT", "LB", "SELECT", "START", "RB", "RT",
+                "L3", "R3", "A", "B", "X", "Y",
+                "MAPEAR", "DESCONECTAR"
+            )
+            assertTrue(
+                "Faltan etiquetas de controles: ${requiredLabels - visibleLabels.keys}",
+                visibleLabels.keys.containsAll(requiredLabels)
+            )
+            assertTrue(
+                "El título sigue teniendo una altura insuficiente",
+                (visibleLabels["NEXORA GAMEPAD"] ?: 0) >= 30
+            )
 
             // Dibujar la vista del mando (no la ventana ni el decor view) sobre un Bitmap.
             val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
