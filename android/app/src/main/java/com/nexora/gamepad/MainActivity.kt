@@ -142,7 +142,7 @@ class MainActivity : Activity() {
             }
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, 26, 1f))
+        header.addView(TextView(this).apply { text = "NEXORA GAMEPAD"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
         status = TextView(this).apply { text = "● SIN CONEXIÓN"; textSize = 12f; setTextColor(Color.rgb(255, 190, 90)) }
         header.addView(status)
         val headerConnectButton = Button(this).apply {
@@ -594,7 +594,7 @@ class MainActivity : Activity() {
         minWidth = 0
         minHeight = 0
         setPadding(0, 0, 0, 0)
-        textSize = if (diameterDp >= 80) 16f else 18f
+        textSize = when { diameterDp >= 80 -> 16f; diameterDp >= 58 -> 12f; else -> 18f }
     }
 
     private fun controlButton(label: String, key: String) = Button(this).apply {
