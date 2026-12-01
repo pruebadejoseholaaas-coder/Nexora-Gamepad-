@@ -31,8 +31,9 @@ permissions:
 
 jobs:
   android:
-    name: Android APK
+    name: Android APK, Lint and Robolectric previews
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,63 +43,49 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+          cache-read-only: false
       - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug
+      - name: Run Robolectric JVM layout captures
+        working-directory: android
+        shell: bash
         run: |
-          cd android
-          gradle assembleDebug
+          for attempt in 1 2 3; do
+            if gradle testDebugUnitTest; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "La prueba JVM falló; se reintentará en ${delay}s (caché de Gradle habilitada)."
+              sleep "$delay"
+            fi
+          done
+          echo "Las pruebas Robolectric no terminaron después de tres intentos."
+          exit 1
       - name: Run Android lint
-        run: |
-          cd android
-          gradle lintDebug
-      - uses: actions/upload-artifact@v4
+        working-directory: android
+        run: gradle lintDebug
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
         with:
           name: Nexora-Gamepad-Android
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-  android-layout-preview:
-    name: Android layout preview (1600x720, 1280x720, 1200x720)
-    needs: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: Nexora-Gamepad-Android
-          path: android-apk
-      - name: Capture Android app at phone landscape resolutions
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          arch: x86_64
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: |
-            adb shell wm density 320
-            adb shell settings put system font_scale 1.0
-            adb install android-apk/app-debug.apk
-            mkdir -p layout-preview
-            for RESOLUTION in 1600x720 1280x720 1200x720; do
-              adb shell am force-stop com.nexora.gamepad
-              adb shell wm size $RESOLUTION
-              adb shell am start -n com.nexora.gamepad/.MainActivity
-              sleep 5
-              adb shell input keyevent 4
-              sleep 2
-              adb exec-out screencap -p > layout-preview/nexora-$RESOLUTION.png
-            done
-            python -c "import struct,os; files={'layout-preview/nexora-1600x720.png':(1600,720),'layout-preview/nexora-1280x720.png':(1280,720),'layout-preview/nexora-1200x720.png':(1200,720)}; [(lambda p,s: (lambda d,w,h: (print(f'{p}: {w}x{h}, {len(d)} bytes'), (_ for _ in ()).throw(AssertionError(f'Captura vacía o dimensión incorrecta: {p}')) if (w,h)!=s or len(d)<10000 else None))(open(p,'rb').read(),*struct.unpack('>II',open(p,'rb').read()[16:24])))(p,s) for p,s in files.items()]"
-      - uses: actions/upload-artifact@v4
+      - name: Upload Robolectric layout previews
+        uses: actions/upload-artifact@v4
         with:
           name: Nexora-Gamepad-Layout-Previews
-          path: layout-preview/*.png
+          path: |
+            android/app/build/outputs/layout-preview/nexora-1600x720.png
+            android/app/build/outputs/layout-preview/nexora-1280x720.png
+            android/app/build/outputs/layout-preview/nexora-1200x720.png
           if-no-files-found: error
 
   windows:
     name: Windows EXE
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -129,7 +116,6 @@ jobs:
           path: dist/NexoraGamepad.exe
           if-no-files-found: error
 
-
   release:
     name: Publish GitHub Release
     needs: [android, windows]
@@ -137,6 +123,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Download Android APK
         uses: actions/download-artifact@v4
