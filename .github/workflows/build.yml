@@ -76,22 +76,19 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
-            adb shell wm size 1600x720
             adb shell wm density 320
             adb shell settings put system font_scale 1.0
             adb install android-apk/app-debug.apk
-            adb shell am start -n com.nexora.gamepad/.MainActivity
-            sleep 5
-            adb shell input keyevent 4
-            sleep 2
             mkdir -p layout-preview
-            adb exec-out screencap -p > layout-preview/nexora-1600x720.png
-            adb shell wm size 1280x720
-            sleep 2
-            adb exec-out screencap -p > layout-preview/nexora-1280x720.png
-            adb shell wm size 1200x720
-            sleep 2
-            adb exec-out screencap -p > layout-preview/nexora-1200x720.png
+            for RESOLUTION in 1600x720 1280x720 1200x720; do
+              adb shell am force-stop com.nexora.gamepad
+              adb shell wm size $RESOLUTION
+              adb shell am start -n com.nexora.gamepad/.MainActivity
+              sleep 5
+              adb shell input keyevent 4
+              sleep 2
+              adb exec-out screencap -p > layout-preview/nexora-$RESOLUTION.png
+            done
             python -c "import struct,os; files={'layout-preview/nexora-1600x720.png':(1600,720),'layout-preview/nexora-1280x720.png':(1280,720),'layout-preview/nexora-1200x720.png':(1200,720)}; [(lambda p,s: (lambda d,w,h: (print(f'{p}: {w}x{h}, {len(d)} bytes'), (_ for _ in ()).throw(AssertionError(f'Captura vacía o dimensión incorrecta: {p}')) if (w,h)!=s or len(d)<10000 else None))(open(p,'rb').read(),*struct.unpack('>II',open(p,'rb').read()[16:24])))(p,s) for p,s in files.items()]"
       - uses: actions/upload-artifact@v4
         with:
