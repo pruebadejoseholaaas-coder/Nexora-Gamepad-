@@ -594,7 +594,7 @@ class MainActivity : Activity() {
         minWidth = 0
         minHeight = 0
         setPadding(0, 0, 0, 0)
-        textSize = when { diameterDp >= 80 -> 16f; diameterDp >= 58 -> 12f; else -> 18f }
+        textSize = when { label == "SELECT" || label == "START" -> 12f; diameterDp >= 80 -> 16f; else -> 18f }
     }
 
     private fun controlButton(label: String, key: String) = Button(this).apply {
