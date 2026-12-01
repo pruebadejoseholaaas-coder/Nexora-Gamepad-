@@ -92,7 +92,7 @@ jobs:
             adb shell wm size 1200x720
             sleep 2
             adb exec-out screencap -p > layout-preview/nexora-1200x720.png
-            python -c "import struct; from PIL import Image; files={'layout-preview/nexora-1600x720.png':(1600,720),'layout-preview/nexora-1280x720.png':(1280,720),'layout-preview/nexora-1200x720.png':(1200,720)}; [(lambda p,s: (lambda im: (print(f'{p}: {im.size}, {len(im.getcolors(maxcolors=1000000) or [])} colores'), (_ for _ in ()).throw(AssertionError(f'Captura vacía o dimensión incorrecta: {p}')) if im.size != s or len(im.getcolors(maxcolors=1000000) or []) < 20 else None))(Image.open(p).convert('RGB')))(p,s) for p,s in files.items()]"
+            python -c "import struct,os; files={'layout-preview/nexora-1600x720.png':(1600,720),'layout-preview/nexora-1280x720.png':(1280,720),'layout-preview/nexora-1200x720.png':(1200,720)}; [(lambda p,s: (lambda d,w,h: (print(f'{p}: {w}x{h}, {len(d)} bytes'), (_ for _ in ()).throw(AssertionError(f'Captura vacía o dimensión incorrecta: {p}')) if (w,h)!=s or len(d)<10000 else None))(open(p,'rb').read(),*struct.unpack('>II',open(p,'rb').read()[16:24])))(p,s) for p,s in files.items()]"
       - uses: actions/upload-artifact@v4
         with:
           name: Nexora-Gamepad-Layout-Previews
