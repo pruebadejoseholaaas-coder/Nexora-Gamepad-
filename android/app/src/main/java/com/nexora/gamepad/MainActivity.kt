@@ -37,6 +37,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
     private val port = 26760
@@ -180,11 +181,13 @@ class MainActivity : Activity() {
         tuning.addView(sensitivityLabel)
         sensitivityControl = SeekBar(this).apply {
             max = 100
-            progress = ((stickSensitivity - 0.5f) * 100f).toInt().coerceIn(0,100)
+            progress = ((stickSensitivity - 0.5f) * 100f).roundToInt().coerceIn(0,100)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    stickSensitivity = 0.5f + progress / 100f
-                    getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putFloat("profile_${activeProfile}_sensitivity", stickSensitivity).apply()
+                    if (fromUser) {
+                        stickSensitivity = 0.5f + progress / 100f
+                        getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putFloat("profile_${activeProfile}_sensitivity", stickSensitivity).apply()
+                    }
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -195,11 +198,13 @@ class MainActivity : Activity() {
         tuning.addView(deadzoneLabel)
         deadzoneControl = SeekBar(this).apply {
             max = 25
-            progress = (stickDeadzone * 100f).toInt().coerceIn(0,25)
+            progress = (stickDeadzone * 100f).roundToInt().coerceIn(0,25)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    stickDeadzone = progress / 100f
-                    getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putFloat("profile_${activeProfile}_deadzone", stickDeadzone).apply()
+                    if (fromUser) {
+                        stickDeadzone = progress / 100f
+                        getSharedPreferences("nexora_settings", MODE_PRIVATE).edit().putFloat("profile_${activeProfile}_deadzone", stickDeadzone).apply()
+                    }
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -390,8 +395,8 @@ class MainActivity : Activity() {
         stickSensitivity = preferences.getFloat("profile_${profile}_sensitivity", defaults.first).coerceIn(0.5f, 1.5f)
         stickDeadzone = preferences.getFloat("profile_${profile}_deadzone", defaults.second).coerceIn(0.0f, 0.25f)
         preferences.edit().putString("active_profile", profile).apply()
-        if (::sensitivityControl.isInitialized) sensitivityControl.progress = ((stickSensitivity - 0.5f) * 100f).toInt().coerceIn(0, 100)
-        if (::deadzoneControl.isInitialized) deadzoneControl.progress = (stickDeadzone * 100f).toInt().coerceIn(0, 25)
+        if (::sensitivityControl.isInitialized) sensitivityControl.progress = ((stickSensitivity - 0.5f) * 100f).roundToInt().coerceIn(0, 100)
+        if (::deadzoneControl.isInitialized) deadzoneControl.progress = (stickDeadzone * 100f).roundToInt().coerceIn(0, 25)
         faceLayout = (preferences.getString("profile_${profile}_face_layout", "XBOX") ?: "XBOX")
             .takeIf { it in setOf("XBOX", "NINTENDO") } ?: "XBOX"
         loadButtonMapping()
