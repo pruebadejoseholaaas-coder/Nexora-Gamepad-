@@ -2,7 +2,11 @@
 
 Versión de desarrollo: **0.7.0**.
 
-App de mando en horizontal. Requiere Android 8.0 o posterior.
+App de mando bloqueada en horizontal. Requiere Android 8.0 o posterior. Resolución visual principal de referencia: **1600 × 720 píxeles a 320 dpi** (800 × 360 dp). También se revisa la distribución a 1280 × 720 y 1200 × 720.
+
+## Diseño horizontal y área segura
+
+La actividad permanece en horizontal y oculta las barras del sistema durante el uso del mando. La interfaz aplica márgenes seguros de los insets del sistema y del recorte de pantalla (`display cutout`) para evitar colocar controles debajo de una cámara frontal o en zonas no visibles. La escala se calcula usando el espacio lógico disponible y la densidad del dispositivo; las capturas automatizadas de referencia son 1600 × 720 a 320 dpi, 1280 × 720 y 1200 × 720. Las capturas de emulador no sustituyen la comprobación en un teléfono físico.
 
 ## Conexión por Wi-Fi, USB o Bluetooth
 
