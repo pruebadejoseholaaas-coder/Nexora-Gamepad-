@@ -129,3 +129,30 @@ El artefacto `Nexora-Gamepad-Layout-Previews` contiene tres PNG generados por Ro
 - Que XInput se cree y sea reconocido por Windows y por el juego cuando haya un controlador virtual compatible.
 
 Las pruebas automáticas y simuladas no sustituyen estas comprobaciones.
+
+## 12. Perfiles, vibración y emparejamiento
+
+### Perfiles y personalización
+1. En Android, pulsa **AJUSTES**.
+2. Selecciona **GENERAL**, **PPSSPP**, **ACCIÓN** y **PERSONAL** uno por uno.
+3. Cambia la sensibilidad y la zona muerta en cada perfil. Cambia de perfil y vuelve para comprobar que cada uno conserva sus propios valores.
+4. Prueba **DISEÑO: XBOX** y **DISEÑO: NINTENDO**. Comprueba que cambian las asignaciones A/B y X/Y.
+5. Pulsa **MAPEAR**, cambia la función de un botón, guarda y comprueba que el cambio aparece en el mando. Repite con otro perfil para confirmar que el mapeo es independiente.
+
+La prueba automática de Robolectric comprueba que los cuatro perfiles recuperan sensibilidad, zona muerta y mapeos guardados; la respuesta táctil y la comodidad de cada configuración deben probarse en el móvil.
+
+### Vibración
+- El botón **VIBRACIÓN** activa o desactiva la respuesta háptica local. Si el teléfono no tiene vibrador disponible, el control aparece deshabilitado.
+- Comprueba la respuesta al tocar controles y al recibir un evento de vibración.
+- La vibración de retorno desde un juego depende de XInput y de un controlador virtual compatible. No funciona con el modo teclado recomendado.
+
+### Asistente y emparejamiento
+- En el primer inicio debe aparecer el asistente con los modos Wi-Fi, USB y Bluetooth, los campos de IPv4 y código de seis cifras.
+- Windows genera el código. Android lo introduce; no se genera un código nuevo desde el teléfono.
+- Tras un emparejamiento correcto, el asistente se cierra. El botón **CONECTAR** permite abrirlo otra vez. Si no se completa el primer emparejamiento, debe volver a mostrarse al abrir la app.
+- Un código incorrecto no debe emparejar el teléfono. Los intentos incorrectos repetidos desde una IP se limitan temporalmente.
+- El receptor admite hasta cuatro teléfonos a la vez. Si tienes más dispositivos disponibles, conecta cuatro y comprueba que el quinto recibe el aviso de límite alcanzado. Desconectar uno no debe detener los controles de los demás.
+
+### Privacidad
+Nexora no necesita cuenta, anuncios, telemetría ni servicios en la nube. El tráfico de control se mantiene en la red local elegida. **UDP no cifra los paquetes**: usa solo una red privada de confianza, no compartas el código y no expongas el puerto 26760 a Internet. Permite el programa en el Firewall solo para redes privadas.
+
