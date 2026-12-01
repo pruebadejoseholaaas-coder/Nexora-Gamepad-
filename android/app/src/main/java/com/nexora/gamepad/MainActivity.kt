@@ -120,7 +120,16 @@ class MainActivity : Activity() {
                 val safeTop = maxOf(insets.systemWindowInsetTop, cutout?.safeInsetTop ?: 0)
                 val safeRight = maxOf(insets.systemWindowInsetRight, cutout?.safeInsetRight ?: 0)
                 val safeBottom = maxOf(insets.systemWindowInsetBottom, cutout?.safeInsetBottom ?: 0)
-                view.setPadding(dp(10) + safeLeft, dp(5) + safeTop, dp(10) + safeRight, dp(5) + safeBottom)
+                val roundedTopLeft = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0 else 0
+                val roundedTopRight = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0 else 0
+                val roundedBottomLeft = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0 else 0
+                val roundedBottomRight = if (Build.VERSION.SDK_INT >= 31) insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0 else 0
+                view.setPadding(
+                    dp(10) + maxOf(safeLeft, roundedTopLeft, roundedBottomLeft),
+                    dp(5) + maxOf(safeTop, roundedTopLeft, roundedTopRight),
+                    dp(10) + maxOf(safeRight, roundedTopRight, roundedBottomRight),
+                    dp(5) + maxOf(safeBottom, roundedBottomLeft, roundedBottomRight)
+                )
                 insets
             }
         }
