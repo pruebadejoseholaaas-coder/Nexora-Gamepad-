@@ -57,7 +57,7 @@ jobs:
           if-no-files-found: error
 
   android-layout-preview:
-    name: Android layout preview (1200x720)
+    name: Android layout preview (1600x720, 1280x720, 1200x720)
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -67,7 +67,7 @@ jobs:
         with:
           name: Nexora-Gamepad-Android
           path: android-apk
-      - name: Capture Android app on 1200x720 emulator
+      - name: Capture Android app at phone landscape resolutions
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -76,8 +76,8 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
-            adb shell wm size 1200x720
-            adb shell wm density 240
+            adb shell wm size 1600x720
+            adb shell wm density 320
             adb shell settings put system font_scale 1.0
             adb install android-apk/app-debug.apk
             adb shell am start -n com.nexora.gamepad/.MainActivity
@@ -85,12 +85,18 @@ jobs:
             adb shell input keyevent 4
             sleep 2
             mkdir -p layout-preview
+            adb exec-out screencap -p > layout-preview/nexora-1600x720.png
+            adb shell wm size 1280x720
+            sleep 2
+            adb exec-out screencap -p > layout-preview/nexora-1280x720.png
+            adb shell wm size 1200x720
+            sleep 2
             adb exec-out screencap -p > layout-preview/nexora-1200x720.png
-            python -c "import struct; p='layout-preview/nexora-1200x720.png'; d=open(p,'rb').read(); assert d[:8] == b'\\x89PNG\\r\\n\\x1a\\n'; w,h=struct.unpack('>II',d[16:24]); print(f'Captura: {w}x{h}, {len(d)} bytes'); assert (w,h)==(1200,720) and len(d)>10000"
+            python -c "import struct; from PIL import Image; files={'layout-preview/nexora-1600x720.png':(1600,720),'layout-preview/nexora-1280x720.png':(1280,720),'layout-preview/nexora-1200x720.png':(1200,720)}; [(lambda p,s: (lambda im: (print(f'{p}: {im.size}, {len(im.getcolors(maxcolors=1000000) or [])} colores'), (_ for _ in ()).throw(AssertionError(f'Captura vacía o dimensión incorrecta: {p}')) if im.size != s or len(im.getcolors(maxcolors=1000000) or []) < 20 else None))(Image.open(p).convert('RGB')))(p,s) for p,s in files.items()]"
       - uses: actions/upload-artifact@v4
         with:
-          name: Nexora-Gamepad-Layout-1200x720
-          path: layout-preview/nexora-1200x720.png
+          name: Nexora-Gamepad-Layout-Previews
+          path: layout-preview/*.png
           if-no-files-found: error
 
   windows:
