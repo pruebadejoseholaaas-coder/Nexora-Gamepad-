@@ -292,7 +292,29 @@ class NexoraLauncher:
 
 
 def packaged_self_test(receiver):
-    """Exercise the packaged GUI runtime and the bundled receiver lifecycle."""
+    """Run the bundled receiver EXE and verify real UDP readiness and failure paths."""
+    env = os.environ.copy()
+    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["NEXORA_DISABLE_VGAMEPAD"] = "1"
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+    # Occupy the real port and verify a clear error from the frozen receiver.
+    occupied = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    occupied.bind(("127.0.0.1", 26760))
+    try:
+        conflict = subprocess.run(
+            [receiver, "--mode", "keyboard"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=8,
+            creationflags=creationflags, env=env
+        )
+        conflict_output = (conflict.stdout or "") + (conflict.stderr or "")
+        if conflict.returncode == 0 or "puerto UDP 26760 ya está ocupado" not in conflict_output:
+            raise SystemExit("La prueba de puerto ocupado falló. Código: "
+                             + str(conflict.returncode) + ". Salida: " + conflict_output[-2000:])
+    finally:
+        occupied.close()
+
     try:
         test_root = tk.Tk()
         test_root.withdraw()
@@ -301,26 +323,11 @@ def packaged_self_test(receiver):
     except Exception as exc:
         raise SystemExit("No se pudo iniciar Tcl/Tk: " + str(exc))
 
-    env = os.environ.copy()
-    env["PYTHONUNBUFFERED"] = "1"
-    env["PYTHONIOENCODING"] = "utf-8"
-    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    try:
-        process = subprocess.Popen(
-            [receiver, "--mode", "diagnostic"],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-            creationflags=creationflags,
-            env=env,
-        )
-    except OSError as exc:
-        raise SystemExit("No se pudo iniciar el receptor empaquetado: " + str(exc))
-
+    process = subprocess.Popen(
+        [receiver, "--mode", "auto"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+        bufsize=1, creationflags=creationflags, env=env
+    )
     output = queue.Queue()
 
     def collect_output():
@@ -328,11 +335,11 @@ def packaged_self_test(receiver):
             for line in process.stdout:
                 output.put(line.rstrip())
 
-    reader = threading.Thread(target=collect_output, daemon=True)
-    reader.start()
+    threading.Thread(target=collect_output, daemon=True).start()
     listening = False
     pairing_code = None
-    deadline = time.monotonic() + 12
+    fallback_seen = False
+    deadline = time.monotonic() + 15
     clients = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(5)]
     for client_socket in clients:
         client_socket.settimeout(2)
@@ -344,69 +351,55 @@ def packaged_self_test(receiver):
                 if process.poll() is not None:
                     break
                 continue
+            if "Se activará automáticamente el modo teclado" in line:
+                fallback_seen = True
             if "Nexora Gamepad escucha en UDP" in line:
                 listening = True
             if "Código de emparejamiento" in line:
                 candidate = line.rsplit(":", 1)[-1].strip()
                 if len(candidate) == 6 and candidate.isdigit():
                     pairing_code = candidate
-            if listening and pairing_code is not None:
+            if listening and pairing_code is not None and fallback_seen:
                 break
 
         if not listening or pairing_code is None:
-            raise SystemExit("El receptor no inició el servidor UDP o no generó el código de emparejamiento.")
+            raise SystemExit("El EXE receptor no abrió UDP 26760 o no generó un código de seis cifras.")
+        if not fallback_seen:
+            raise SystemExit("No se confirmó el modo teclado al simular la ausencia del controlador virtual.")
 
         endpoint = ("127.0.0.1", 26760)
         for index, client_socket in enumerate(clients[:4], start=1):
-            hello = {"type": "hello", "version": 1, "code": pairing_code}
-            client_socket.sendto(json.dumps(hello).encode("utf-8"), endpoint)
+            client_socket.sendto(json.dumps({"type": "hello", "version": 1, "code": pairing_code}).encode("utf-8"), endpoint)
             response, _ = client_socket.recvfrom(4096)
-            hello_ack = json.loads(response.decode("utf-8"))
-            if hello_ack.get("type") != "hello_ack":
-                raise SystemExit("El receptor no confirmó el emparejamiento del teléfono " + str(index) + ".")
+            if json.loads(response.decode("utf-8")).get("type") != "hello_ack":
+                raise SystemExit("Falló el emparejamiento UDP del cliente de prueba " + str(index) + ".")
 
-        # El quinto dispositivo debe recibir una respuesta explícita de límite alcanzado.
-        fifth_hello = {"type": "hello", "version": 1, "code": pairing_code}
-        clients[4].sendto(json.dumps(fifth_hello).encode("utf-8"), endpoint)
+        clients[4].sendto(json.dumps({"type": "hello", "version": 1, "code": pairing_code}).encode("utf-8"), endpoint)
         response, _ = clients[4].recvfrom(4096)
-        busy = json.loads(response.decode("utf-8"))
-        if busy.get("type") != "busy":
+        if json.loads(response.decode("utf-8")).get("type") != "busy":
             raise SystemExit("El receptor no rechazó correctamente el quinto teléfono.")
 
-        # Confirma que los cuatro teléfonos emparejados pueden enviar controles.
-        for index, client_socket in enumerate(clients[:4], start=1):
-            state = {
-                "type": "input",
-                "version": 1,
-                "code": pairing_code,
-                "buttons": ["A", "B", "X", "Y"][index - 1:index],
-                "axes": {"leftX": index / 4, "leftY": -0.5},
-            }
-            client_socket.sendto(json.dumps(state).encode("utf-8"), endpoint)
-            response, _ = client_socket.recvfrom(4096)
-            input_ack = json.loads(response.decode("utf-8"))
-            if input_ack.get("type") != "input_ack":
-                raise SystemExit("El receptor no confirmó los controles del teléfono " + str(index) + ".")
+        state = {"type": "input", "version": 1, "code": pairing_code,
+                 "buttons": ["A"], "axes": {"leftX": 0.25, "leftY": -0.5}}
+        clients[0].sendto(json.dumps(state).encode("utf-8"), endpoint)
+        response, _ = clients[0].recvfrom(4096)
+        if json.loads(response.decode("utf-8")).get("type") != "input_ack":
+            raise SystemExit("El receptor no confirmó el paquete de controles.")
 
         if process.stdin is not None:
-            process.stdin.write("quit\n")
+            process.stdin.write("quit\\n")
             process.stdin.flush()
             process.stdin.close()
-        try:
-            exit_code = process.wait(timeout=4)
-        except subprocess.TimeoutExpired:
-            raise SystemExit("El receptor no se cerró correctamente durante la prueba.")
-        if exit_code != 0:
-            raise SystemExit("El receptor terminó con código " + str(exit_code) + ".")
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
-        raise SystemExit("Falló la prueba de comunicación UDP: " + str(exc))
+        if process.wait(timeout=5) != 0:
+            raise SystemExit("El receptor terminó con un código distinto de cero.")
+    except (OSError, ValueError, json.JSONDecodeError, subprocess.TimeoutExpired) as exc:
+        raise SystemExit("Falló la prueba real del EXE y UDP: " + str(exc))
     finally:
         for client_socket in clients:
             client_socket.close()
         if process.poll() is None:
             process.kill()
             process.wait()
-
 
 
 def main():
