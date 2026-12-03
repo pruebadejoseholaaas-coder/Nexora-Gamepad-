@@ -280,7 +280,7 @@ def select_input_backend(requested_mode, gamepad_available=None, gamepad_factory
     global vg, GAMEPAD_AVAILABLE
     available = bool(gamepad_available) if gamepad_available is not None else False
     factory = gamepad_factory
-    if requested_mode == "auto" and gamepad_available is None and factory is None:
+    if requested_mode == "auto" and gamepad_available is None and factory is None and os.environ.get("NEXORA_DISABLE_VGAMEPAD") != "1":
         try:
             import vgamepad as loaded_vgamepad
             vg = loaded_vgamepad
