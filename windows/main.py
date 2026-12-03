@@ -13,12 +13,10 @@ PACKET_TIMEOUT_SECONDS = 1.0
 MAX_PACKET_BYTES = 4096
 MAX_CLIENTS = 4
 
-try:
-    import vgamepad as vg
-    GAMEPAD_AVAILABLE = True
-except Exception:
-    vg = None
-    GAMEPAD_AVAILABLE = False
+# vgamepad is imported lazily only for the experimental XInput mode.
+# Keyboard mode must never depend on a virtual-controller driver or its import.
+vg = None
+GAMEPAD_AVAILABLE = False
 
 BUTTONS = {
     "A": "XUSB_GAMEPAD_A", "B": "XUSB_GAMEPAD_B",
@@ -279,10 +277,20 @@ def requested_mode_from_args(arguments):
 
 def select_input_backend(requested_mode, gamepad_available=None, gamepad_factory=None):
     """Choose XInput, keyboard fallback, or diagnostic mode and explain failures."""
-    available = GAMEPAD_AVAILABLE if gamepad_available is None else bool(gamepad_available)
+    global vg, GAMEPAD_AVAILABLE
+    available = bool(gamepad_available) if gamepad_available is not None else False
     factory = gamepad_factory
-    if factory is None and available and vg is not None:
-        factory = vg.VX360Gamepad
+    if requested_mode == "auto" and gamepad_available is None and factory is None:
+        try:
+            import vgamepad as loaded_vgamepad
+            vg = loaded_vgamepad
+            GAMEPAD_AVAILABLE = True
+            available = True
+            factory = vg.VX360Gamepad
+        except Exception:
+            vg = None
+            GAMEPAD_AVAILABLE = False
+            available = False
 
     if requested_mode == "keyboard":
         return None, True, ["Modo teclado seleccionado desde la interfaz."]
@@ -324,13 +332,29 @@ def main():
                 shutdown_event.set()
         threading.Thread(target=watch_shutdown_stdin, name="Nexora-Shutdown", daemon=True).start()
 
+    # Bind the UDP socket before optional controller initialization. The pairing
+    # code is not created or announced until this succeeds.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.settimeout(PACKET_TIMEOUT_SECONDS)
+    try:
+        sock.bind((HOST, PORT))
+    except OSError as exc:
+        sock.close()
+        if getattr(exc, "winerror", None) == 10048 or getattr(exc, "errno", None) == 98:
+            print("ERROR: el puerto UDP 26760 ya está ocupado. Cierra otra instancia de Nexora u otra aplicación que lo use.", flush=True)
+        elif getattr(exc, "winerror", None) in (10013, 10013):
+            print("ERROR: Windows bloqueó la apertura del puerto UDP 26760. Revisa el Firewall y permite Nexora en redes privadas.", flush=True)
+        else:
+            print("ERROR: no se pudo abrir el puerto UDP 26760: " + str(exc), flush=True)
+        return 2
+
     pad, keyboard_mode, backend_messages = select_input_backend(requested_mode)
     for message in backend_messages:
-        print(message)
+        print(message, flush=True)
     if pad is None and not keyboard_mode:
-        print("Modo diagnóstico: no se enviarán controles al PC.")
+        print("Modo diagnóstico: no se enviarán controles al PC.", flush=True)
     elif keyboard_mode:
-        print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.")
+        print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.", flush=True)
 
     pairing_code = f"{secrets.randbelow(1000000):06d}"
     paired_clients = set()
@@ -339,9 +363,6 @@ def main():
     client_seen = {}
     client_addresses = {}
     clients_lock = threading.Lock()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(PACKET_TIMEOUT_SECONDS)
-    sock.bind((HOST, PORT))
 
     rumble_callback = None
     if pad is not None and hasattr(pad, "register_notification"):
@@ -357,8 +378,8 @@ def main():
         except Exception as exc:
             print("La retroalimentación de vibración no está disponible:", exc)
 
-    print("Nexora Gamepad escucha en UDP", PORT)
-    print("Código de emparejamiento (introdúcelo en Android):", pairing_code)
+    print("Nexora Gamepad escucha en UDP", PORT, flush=True)
+    print("Código de emparejamiento (introdúcelo en Android):", pairing_code, flush=True)
     print("Hasta cuatro teléfonos pueden usar el mismo código y quedar emparejados hasta reiniciar el receptor.")
     show_network_addresses()
     print("Introduce en Android la IPv4 del adaptador que comparte red con el teléfono.")
@@ -478,4 +499,10 @@ def main():
         sock.close()
 
 if __name__ == "__main__":
-    main()
+    try:
+        exit_code = main()
+        if isinstance(exit_code, int):
+            raise SystemExit(exit_code)
+    except Exception as exc:
+        print("ERROR FATAL al iniciar Nexora: " + repr(exc), flush=True)
+        raise
