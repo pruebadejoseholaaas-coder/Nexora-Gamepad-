@@ -1,8 +1,12 @@
 # Nexora Gamepad para Android
 
-Versión de desarrollo: **0.6.0**.
+Versión de desarrollo: **0.7.0**.
 
-App de mando en horizontal. Requiere Android 8.0 o posterior.
+App de mando bloqueada en horizontal. Requiere Android 8.0 o posterior. Resolución visual principal de referencia: **1600 × 720 píxeles a 320 dpi** (800 × 360 dp). También se generan PNG con Robolectric en la JVM a 1280 × 720 y 1200 × 720 (equivalentes a 640 × 360 dp y 600 × 360 dp).
+
+## Diseño horizontal y área segura
+
+La actividad permanece en horizontal y oculta las barras del sistema durante el uso del mando. La interfaz aplica márgenes seguros de los insets del sistema y del recorte de pantalla (`display cutout`) para evitar colocar controles debajo de una cámara frontal o en zonas no visibles. La escala se calcula usando el espacio lógico disponible y la densidad del dispositivo; las capturas automatizadas se generan en la JVM con Robolectric y `GraphicsMode.Mode.NATIVE`, dibujando la vista principal medida y colocada con las dimensiones exactas: 1600 × 720 (800 × 360 dp), 1280 × 720 (640 × 360 dp) y 1200 × 720 (600 × 360 dp), todas a 320 dpi equivalentes. No son capturas de un emulador ni de un teléfono real, y no validan la cámara frontal, las esquinas físicas ni las barras del sistema.
 
 ## Conexión por Wi-Fi, USB o Bluetooth
 
@@ -31,7 +35,7 @@ Los nombres de los menús pueden variar según la marca y la versión de Android
 El receptor Windows muestra un código temporal de seis dígitos. Introdúcelo en cada teléfono que quieras conectar. Se permiten hasta cuatro teléfonos por sesión y todos comparten el mismo mando del PC; los botones se combinan y los ejes se mezclan usando el valor de mayor magnitud. Los intentos incorrectos se limitan por dirección IP durante una ventana temporal para dificultar pruebas repetidas del código.
 
 ## Controles y perfiles
-- Botones A/B/X/Y, cruceta, hombros, gatillos y sticks. Los controles táctiles gestionan varios dedos y liberan cada botón o stick al levantar su propio dedo, evitando entradas atascadas.
+- Botones A/B/X/Y, cruceta, dos sticks, L3/R3, gatillos LT/RT, hombros LB/RB y botones superiores SELECT/START. Los controles táctiles gestionan varios dedos y liberan cada botón o stick al levantar su propio dedo, evitando entradas atascadas.
 - Perfiles locales: General, PPSSPP, Acción y Personal.
 - Cada perfil guarda su propia sensibilidad, zona muerta, diseño Xbox/Nintendo y asignación personalizada de controles.
 - Puedes alternar entre diseño Xbox y Nintendo; cambian las asignaciones predeterminadas.
@@ -39,6 +43,10 @@ El receptor Windows muestra un código temporal de seis dígitos. Introdúcelo e
 - Los perfiles se seleccionan manualmente; no detectan automáticamente el juego abierto en Windows.
 - Vibración local configurable y recepción de vibración de retorno desde Windows: solo acepta mensajes de la IP del PC configurado y el código de sesión, con duración máxima de 500 ms y límite de frecuencia. El envío desde Windows requiere un backend XInput compatible que notifique los eventos de vibración.
 - Los ajustes se guardan en el teléfono.
+
+## Asistente de conexión
+
+En el primer uso se abre el asistente para elegir Wi-Fi, USB o Bluetooth e introducir la IPv4 de Windows y el código temporal de seis dígitos. Después de emparejarse correctamente, el asistente no vuelve a aparecer automáticamente; se puede abrir de nuevo con el botón **CONECTAR**. Si no se ha completado el primer emparejamiento, vuelve a aparecer al abrir la aplicación.
 
 ## Privacidad
 No necesita cuenta, nube ni servidores externos. Los datos de control se envían directamente al PC dentro de la conexión local elegida. El protocolo UDP no cifra los datos; úsalo únicamente en una red de confianza.

@@ -2,6 +2,15 @@ name: Build Nexora Gamepad
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "windows/**"
+      - "protocol/**"
+      - "README.md"
+      - "TESTING.md"
+      - ".github/workflows/build.yml"
   push:
     branches: [main]
     paths:
@@ -22,8 +31,9 @@ permissions:
 
 jobs:
   android:
-    name: Android APK
+    name: Android APK, Lint and Robolectric previews
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,23 +43,58 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+          cache-read-only: false
       - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug
+      - name: Run Robolectric JVM layout captures
+        working-directory: android
+        shell: bash
         run: |
-          cd android
-          gradle assembleDebug
+          for attempt in 1 2 3; do
+            if gradle testDebugUnitTest --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "La prueba JVM falló; se reintentará en ${delay}s (caché de Gradle habilitada)."
+              sleep "$delay"
+            fi
+          done
+          echo "Las pruebas Robolectric no terminaron después de tres intentos."
+          exit 1
+      - name: Upload Android unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Gamepad-Android-Test-Reports
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/**
+            android/app/build/test-results/testDebugUnitTest/**
+          if-no-files-found: warn
       - name: Run Android lint
-        run: |
-          cd android
-          gradle lintDebug
-      - uses: actions/upload-artifact@v4
+        working-directory: android
+        run: gradle lintDebug
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
         with:
           name: Nexora-Gamepad-Android
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Upload Robolectric layout previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Gamepad-Layout-Previews
+          path: |
+            android/app/build/outputs/layout-preview/nexora-1600x720.png
+            android/app/build/outputs/layout-preview/nexora-1280x720.png
+            android/app/build/outputs/layout-preview/nexora-1200x720.png
           if-no-files-found: error
 
   windows:
     name: Windows EXE
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -80,7 +125,6 @@ jobs:
           path: dist/NexoraGamepad.exe
           if-no-files-found: error
 
-
   release:
     name: Publish GitHub Release
     needs: [android, windows]
@@ -88,6 +132,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Download Android APK
         uses: actions/download-artifact@v4

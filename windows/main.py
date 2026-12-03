@@ -1,3 +1,4 @@
+import os
 import json
 import math
 import secrets
@@ -13,12 +14,10 @@ PACKET_TIMEOUT_SECONDS = 1.0
 MAX_PACKET_BYTES = 4096
 MAX_CLIENTS = 4
 
-try:
-    import vgamepad as vg
-    GAMEPAD_AVAILABLE = True
-except Exception:
-    vg = None
-    GAMEPAD_AVAILABLE = False
+# vgamepad is imported lazily only for the experimental XInput mode.
+# Keyboard mode must never depend on a virtual-controller driver or its import.
+vg = None
+GAMEPAD_AVAILABLE = False
 
 BUTTONS = {
     "A": "XUSB_GAMEPAD_A", "B": "XUSB_GAMEPAD_B",
@@ -144,19 +143,20 @@ def parse_input(data):
     axes = data.get("axes", {})
     if not isinstance(buttons_data, list) or not isinstance(axes, dict):
         return None
-    # Reject unreasonable structures before doing any further processing.
+    # Reject unreasonable or unknown fields instead of silently accepting malformed input.
     if len(buttons_data) > 32 or len(axes) > 16:
         return None
-    buttons = {name for name in buttons_data if isinstance(name, str) and name in BUTTONS}
+    if any(not isinstance(name, str) or name not in BUTTONS for name in buttons_data):
+        return None
     allowed_axes = {"leftX", "leftY", "rightX", "rightY", "leftTrigger", "rightTrigger"}
+    if any(name not in allowed_axes for name in axes):
+        return None
+    buttons = set(buttons_data)
     normalized_axes = {}
     for name, value in axes.items():
-        if name not in allowed_axes:
-            continue
-        try:
-            number = float(value)
-        except (TypeError, ValueError):
-            number = 0.0
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        number = float(value)
         if not math.isfinite(number):
             number = 0.0
         low = 0.0 if "Trigger" in name else -1.0
@@ -276,6 +276,49 @@ def requested_mode_from_args(arguments):
     return None
 
 
+def select_input_backend(requested_mode, gamepad_available=None, gamepad_factory=None):
+    """Choose XInput, keyboard fallback, or diagnostic mode and explain failures."""
+    global vg, GAMEPAD_AVAILABLE
+    available = bool(gamepad_available) if gamepad_available is not None else False
+    factory = gamepad_factory
+    if requested_mode == "auto" and gamepad_available is None and factory is None and os.environ.get("NEXORA_DISABLE_VGAMEPAD") != "1":
+        try:
+            import vgamepad as loaded_vgamepad
+            vg = loaded_vgamepad
+            GAMEPAD_AVAILABLE = True
+            available = True
+            factory = vg.VX360Gamepad
+        except Exception:
+            vg = None
+            GAMEPAD_AVAILABLE = False
+            available = False
+
+    if requested_mode == "keyboard":
+        return None, True, ["Modo teclado seleccionado desde la interfaz."]
+    if requested_mode == "diagnostic":
+        return None, False, ["Modo diagnóstico seleccionado desde la interfaz."]
+
+    if not available or factory is None:
+        return None, True, [
+            "No está disponible la biblioteca necesaria para crear el mando XInput.",
+            "Se activará automáticamente el modo teclado para que puedas seguir usando Nexora.",
+            "Para PPSSPP, deja el juego en primer plano y configura las teclas de windows/PPSSPP.md.",
+        ]
+
+    try:
+        return factory(), False, ["Mando virtual XInput preparado."]
+    except Exception as exc:
+        return None, True, [
+            "No se pudo crear el mando virtual XInput.",
+            "Puede faltar un controlador virtual compatible o no estar funcionando.",
+            "ViGEmBus está retirado y archivado. Nexora no recomienda instalarlo ni lo instala automáticamente.",
+            "No necesitas instalar un controlador para usar el modo teclado.",
+            "Detalle técnico: " + str(exc),
+            "El modo teclado queda ACTIVADO automáticamente.",
+            "Para PPSSPP, deja el juego en primer plano y configura las teclas de windows/PPSSPP.md.",
+        ]
+
+
 def main():
     requested_mode = requested_mode_from_args(sys.argv)
     shutdown_event = threading.Event()
@@ -290,37 +333,29 @@ def main():
                 shutdown_event.set()
         threading.Thread(target=watch_shutdown_stdin, name="Nexora-Shutdown", daemon=True).start()
 
-    pad = None
-    keyboard_mode = False
-    if GAMEPAD_AVAILABLE and requested_mode not in ("keyboard", "diagnostic"):
-        try:
-            pad = vg.VX360Gamepad()
-            print("Mando virtual XInput preparado.")
-        except Exception as exc:
-            print("No se pudo iniciar el mando virtual.")
-            print("Revisa que exista un controlador virtual compatible.")
-            print("Detalle:", exc)
-    elif requested_mode == "keyboard":
-        print("Modo teclado seleccionado desde la interfaz.")
-    elif requested_mode == "diagnostic":
-        print("Modo diagnóstico seleccionado desde la interfaz.")
-    elif not GAMEPAD_AVAILABLE:
-        print("Biblioteca vgamepad no disponible.")
-    if pad is None:
-        if requested_mode == "keyboard":
-            keyboard_mode = True
-        elif requested_mode in ("auto", "diagnostic"):
-            keyboard_mode = False
+    # Bind the UDP socket before optional controller initialization. The pairing
+    # code is not created or announced until this succeeds.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.settimeout(PACKET_TIMEOUT_SECONDS)
+    try:
+        sock.bind((HOST, PORT))
+    except OSError as exc:
+        sock.close()
+        if getattr(exc, "winerror", None) == 10048 or getattr(exc, "errno", None) == 98:
+            print("ERROR: el puerto UDP 26760 ya está ocupado. Cierra otra instancia de Nexora u otra aplicación que lo use.", flush=True)
+        elif getattr(exc, "winerror", None) in (10013, 10013):
+            print("ERROR: Windows bloqueó la apertura del puerto UDP 26760. Revisa el Firewall y permite Nexora en redes privadas.", flush=True)
         else:
-            try:
-                answer = input("¿Activar modo teclado para PPSSPP? [s/N]: ").strip().lower()
-                keyboard_mode = answer in ("s", "si", "sí", "y", "yes")
-            except EOFError:
-                keyboard_mode = False
-        if keyboard_mode:
-            print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.")
-        else:
-            print("Modo diagnóstico: no se enviarán controles al PC.")
+            print("ERROR: no se pudo abrir el puerto UDP 26760: " + str(exc), flush=True)
+        return 2
+
+    pad, keyboard_mode, backend_messages = select_input_backend(requested_mode)
+    for message in backend_messages:
+        print(message, flush=True)
+    if pad is None and not keyboard_mode:
+        print("Modo diagnóstico: no se enviarán controles al PC.", flush=True)
+    elif keyboard_mode:
+        print("Modo teclado activo. Usa PPSSPP en primer plano y configura sus teclas según windows/PPSSPP.md.", flush=True)
 
     pairing_code = f"{secrets.randbelow(1000000):06d}"
     paired_clients = set()
@@ -329,9 +364,6 @@ def main():
     client_seen = {}
     client_addresses = {}
     clients_lock = threading.Lock()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(PACKET_TIMEOUT_SECONDS)
-    sock.bind((HOST, PORT))
 
     rumble_callback = None
     if pad is not None and hasattr(pad, "register_notification"):
@@ -347,8 +379,8 @@ def main():
         except Exception as exc:
             print("La retroalimentación de vibración no está disponible:", exc)
 
-    print("Nexora Gamepad escucha en UDP", PORT)
-    print("Código de emparejamiento (introdúcelo en Android):", pairing_code)
+    print("Nexora Gamepad escucha en UDP", PORT, flush=True)
+    print("Código de emparejamiento (introdúcelo en Android):", pairing_code, flush=True)
     print("Hasta cuatro teléfonos pueden usar el mismo código y quedar emparejados hasta reiniciar el receptor.")
     show_network_addresses()
     print("Introduce en Android la IPv4 del adaptador que comparte red con el teléfono.")
@@ -468,4 +500,10 @@ def main():
         sock.close()
 
 if __name__ == "__main__":
-    main()
+    try:
+        exit_code = main()
+        if isinstance(exit_code, int):
+            raise SystemExit(exit_code)
+    except Exception as exc:
+        print("ERROR FATAL al iniciar Nexora: " + repr(exc), flush=True)
+        raise
