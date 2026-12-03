@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import tempfile
 import tkinter as tk
 from tkinter import ttk
 
@@ -37,6 +38,14 @@ class NexoraLauncher:
         self.events = queue.Queue()
         self.process = None
         self.reader_thread = None
+        self.server_ready = False
+        self.start_time = None
+        self.startup_timeout_seconds = 12
+        local_app = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+        self.log_dir = os.path.join(local_app, "NexoraGamepad", "logs")
+        os.makedirs(self.log_dir, exist_ok=True)
+        self.log_path = os.path.join(self.log_dir, "nexora-launcher.log")
+        self.write_diagnostic("=== Nexora Gamepad iniciado ===")
 
         style = ttk.Style()
         try:
@@ -71,6 +80,10 @@ class NexoraLauncher:
         self.stop_button.pack(side="left", padx=8)
         self.status = ttk.Label(actions, text="● DESCONECTADO", foreground="#fca5a5")
         self.status.pack(side="right")
+        diagnostic_actions = ttk.Frame(outer)
+        diagnostic_actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(diagnostic_actions, text="Copiar diagnóstico", command=self.copy_diagnostic).pack(side="left")
+        ttk.Button(diagnostic_actions, text="Abrir carpeta de registros", command=self.open_log_folder).pack(side="left", padx=8)
 
         pairing = ttk.Frame(outer)
         pairing.pack(fill="x", pady=(2, 12))
@@ -97,7 +110,31 @@ class NexoraLauncher:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.root.after(100, self.process_events)
 
+    def write_diagnostic(self, line):
+        try:
+            with open(self.log_path, "a", encoding="utf-8") as handle:
+                handle.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(line) + "\\n")
+        except OSError:
+            pass
+
+    def copy_diagnostic(self):
+        try:
+            with open(self.log_path, "r", encoding="utf-8") as handle:
+                contents = handle.read()[-50000:]
+            self.root.clipboard_clear()
+            self.root.clipboard_append(contents)
+            self.append_log("Diagnóstico copiado. Puedes pegarlo en el chat.")
+        except OSError as exc:
+            self.append_log("No se pudo leer el registro: " + str(exc))
+
+    def open_log_folder(self):
+        try:
+            os.startfile(self.log_dir)
+        except OSError as exc:
+            self.append_log("No se pudo abrir la carpeta de registros: " + str(exc))
+
     def append_log(self, line):
+        self.write_diagnostic(line)
         self.log.configure(state="normal")
         self.log.insert("end", line + "\n")
         self.log.see("end")
@@ -105,7 +142,7 @@ class NexoraLauncher:
         # Accept the receiver's current and legacy Spanish log formats.
         if "emparejamiento" in line.lower() and "código" in line.lower():
             code = extract_pairing_code(line)
-            if code:
+            if code and self.server_ready:
                 self.code.set(code)
                 self.copy_button.configure(state="normal")
                 self.status.configure(text="● CÓDIGO LISTO", foreground="#86efac")
@@ -153,6 +190,8 @@ class NexoraLauncher:
             self.process = None
             return
         self.code.set("------")
+        self.server_ready = False
+        self.start_time = time.monotonic()
         self.copy_button.configure(state="disabled")
         self.status.configure(text="● INICIANDO", foreground="#fcd34d")
         self.start_button.configure(state="disabled")
@@ -200,9 +239,16 @@ class NexoraLauncher:
             while True:
                 kind, payload = self.events.get_nowait()
                 if kind == "line":
-                    self.append_log(payload)
-                    if "Nexora Gamepad escucha" in payload:
+                    if "Nexora Gamepad escucha en UDP" in payload:
+                        self.server_ready = True
+                        self.append_log(payload)
                         self.status.configure(text="● ESPERANDO TELÉFONOS", foreground="#86efac")
+                    else:
+                        self.append_log(payload)
+                        if payload.startswith("ERROR:"):
+                            self.status.configure(text="● ERROR DE INICIO", foreground="#fca5a5")
+                            self.code.set("------")
+                            self.copy_button.configure(state="disabled")
                 elif kind == "exit":
                     process, code = payload
                     if process is self.process:
@@ -210,11 +256,22 @@ class NexoraLauncher:
                         self.start_button.configure(state="normal")
                         self.stop_button.configure(state="disabled")
                         self.status.configure(text="● DESCONECTADO", foreground="#fca5a5")
+                        self.server_ready = False
                         self.code.set("------")
                         self.copy_button.configure(state="disabled")
                     self.append_log("Receptor finalizado (código " + str(code) + ").")
         except queue.Empty:
             pass
+        if self.process is not None and self.process.poll() is None and not self.server_ready and self.start_time is not None:
+            if time.monotonic() - self.start_time > self.startup_timeout_seconds:
+                self.append_log("ERROR: el receptor no abrió UDP 26760 en 12 segundos.")
+                self.append_log("Causa probable: bloqueo al cargar un componente, permisos de Windows o puerto ocupado. Copia el diagnóstico y envíalo.")
+                self.status.configure(text="● INICIO FALLIDO", foreground="#fca5a5")
+                self.code.set("------")
+                self.copy_button.configure(state="disabled")
+                process = self.process
+                threading.Thread(target=self.terminate_process, args=(process,), daemon=True).start()
+                self.start_time = None
         self.root.after(100, self.process_events)
 
     def close(self):
